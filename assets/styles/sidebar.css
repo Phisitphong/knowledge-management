@@ -1,0 +1,98 @@
+/* Sidebar */
+.menu_navigator {
+  width: 100%;
+  max-width: 19%;
+  min-height: 100vh;
+  display: flex;
+  font-size: 0.95rem;
+  padding-right: 1rem;
+  border-right: 1px solid #e0e0e0;
+  
+  .sb_ul {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 1rem;
+
+    li {
+      list-style: none;
+    }
+  }
+}
+
+.menu_navigator .sb_ul .group_li {
+  .group_title {
+    font-family: Sarabun-Bold;
+    color: #1f2328;
+  }
+
+  .group_li_01 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #757575;
+    border: 1px solid transparent;
+    padding: 0.55rem 1rem;
+    border-radius: 5px;
+
+    /* // เพิ่ม transition ตรงนี้ */
+    transition: background-color 0.3s ease, color 0.3s ease,
+      border-color 0.3s ease;
+
+    &:hover {
+      color: #0969da;
+      border: 1px solid #0969da;
+    }
+
+    &.active {
+      color: #ffffff;
+      border: 1px solid #0969da;
+      background-color: #0969da;
+    }
+  }
+}
+
+.menu_navigator .group_li_01 {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  color: #444;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.menu_navigator .group_li_01:hover {
+  background-color: #f0f4ff;
+  color: #0969da;
+}
+
+.menu_navigator .group_li_01.active {
+  background-color: #0969da;
+  color: #fff;
+}
+
+.menu_navigator .group_li_01.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background-color: #0969da;
+  border-radius: 4px;
+  animation: slide-in-left 0.3s ease;
+}
+
+@keyframes slide-in-left {
+  from {
+    height: 0%;
+  }
+  to {
+    height: 100%;
+  }
+}

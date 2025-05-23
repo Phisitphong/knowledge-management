@@ -1,0 +1,134 @@
+/* Share page container */
+.breadcumb {
+  display: flex;
+  align-items: center;
+}
+
+.breadcumb-link {
+  color: #333;
+  text-decoration: none;
+  font-family: Sarabun-bold;
+}
+
+.breadcumb-separator {
+  font-size: 0.875em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  color: #999;
+}
+
+.breadcumb-text {
+  color: #666;
+}
+
+.sharePage {
+  justify-content: center;
+  align-items: center;
+  width: 70%;
+  margin: 3em auto;
+  border-radius: 8px;
+  border: 1px solid #eee;
+
+  /* Header section */
+  .sharePage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #eee;
+
+    .sharePage-title {
+      font-size: 1.1em;
+    }
+  }
+  /* Content section */
+  .sharePage-content {
+    padding: 1.35em 1.1em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2em;
+
+    .share-icon {
+      display: flex;
+      gap: 1.2em;
+      flex-direction: column;
+      align-items: center;
+
+      .iconShare {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: #0969da;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        color: #ffffff;
+      }
+
+      span {
+        color: #000;
+      }
+    }
+  }
+  /* Link field */
+  .link-field {
+    width: 70%;
+    display: flex;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+
+    i {
+      display: flex;
+      align-self: center;
+      justify-content: center;
+      padding: 1em;
+      background-color: #f8f8f8;
+      color: #777;
+    }
+  }
+}
+
+.link-field input {
+  flex: 1;
+  border: none;
+  padding: 12px;
+  outline: none;
+  font-size: 14px;
+}
+
+.copy-button {
+  border: none;
+  background-color: #3498db;
+  color: white;
+  padding: 0 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 14px;
+}
+
+.copy-button:hover {
+  background-color: #2980b9;
+}
+
+/* Copy success message */
+.copy-success {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #333;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.copy-success.show {
+  opacity: 1;
+}
