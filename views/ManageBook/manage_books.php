@@ -116,7 +116,8 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
             <form method="GET">
                 <?php $search = isset($_GET['searchForm']) ? $_GET['searchForm'] : ''; ?>
                 <div class="inputSearch">
-                    <input type="search" name="searchForm" value="<?= htmlspecialchars($search); ?>" placeholder="ค้นหา">
+                    <input type="search" name="searchForm" value="<?= htmlspecialchars($search); ?>"
+                        placeholder="ค้นหา">
                     <button type="submit">
                         <i class="fa-solid fa-search"></i>
                     </button>
@@ -126,9 +127,9 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
     </div>
 
     <!-- ALERT SECTION -->
-    <?php if (isset($_SESSION['successAlert']) || isset($_SESSION['errorAlert'])) : ?>
+    <?php if (isset($_SESSION['successAlert']) || isset($_SESSION['errorAlert'])): ?>
         <div class="alert-container">
-            <?php if (isset($_SESSION['successAlert'])) : ?>
+            <?php if (isset($_SESSION['successAlert'])): ?>
                 <div class="alert success">
                     <p><?= $_SESSION['successAlert']; ?></p>
                     <button class="alert-close" onclick="closeAlert(this)">&times;</button>
@@ -136,7 +137,7 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                 <?php unset($_SESSION['successAlert']); ?>
             <?php endif; ?>
 
-            <?php if (isset($_SESSION['errorAlert'])) : ?>
+            <?php if (isset($_SESSION['errorAlert'])): ?>
                 <div class="alert error">
                     <p><?= $_SESSION['errorAlert']; ?></p>
                     <button class="alert-close" onclick="closeAlert(this)">&times;</button>
@@ -244,68 +245,87 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
     </script>
 
     <div class="table-responsive">
-        <table>
+        <table class="table">
             <thead>
                 <tr class="tr__header">
                     <th class="bold tr__booktitle">ชื่อรายการ</th>
                     <th class="bold tr__categories">หมวดหมู่</th>
-                    <th class="bold tr__published">เผยแพร่</th>
+                    <th class="bold tr__status">สถานะ</th>
                     <th class="bold tr__action">การจัดการ</th>
                 </tr>
             </thead>
             <tbody>
-                <!-- เมื่อมีค่าของหนังสือในระบบ -->
-                <?php if (!empty($book)) : ?>
-                    <?php foreach ($book as $key => $value) : ?>
+                <?php if (!empty($book)): ?>
+                    <?php foreach ($book as $key => $value): ?>
                         <tr>
                             <td class="tr__booktitle">
                                 <div class="book_title">
-                                    <img src="<?= BASE_URL; ?>/assets/uploads/thumbnail/<?= $value['img']; ?>" alt="Book Thumbnail">
-                                    <div class="book_title__text">
+                                    <div class="book_thumbnail">
+                                        <img src="<?= BASE_URL; ?>/assets/uploads/thumbnail/<?= $value['img']; ?>"
+                                            alt="Book Thumbnail">
+                                    </div>
+                                    <div class="book_title_text">
                                         <span class="bold">
                                             <?= $value['book_name']; ?>
                                         </span>
                                         <div class="book_subtitle">
-                                            สังกัดโรงเรียนสารบรรณ
-                                            <span class="bold"><?= $value['pages']; ?></span> หน้า
+                                            สังกัด <span class="bold"><?= $value['department']; ?></span>
+                                            จำนวน<span class="bold"> <?= $value['pages']; ?></span> หน้า
                                             ปีงบประมาณ <span class="bold"><?= $value['fiscal_year']; ?></span>
+                                            เผยแพร่เมื่อ <span class="bold"><?= ShortDate($value['published']); ?></span>
                                         </div>
                                     </div>
                                 </div>
                             </td>
-                            <td class="tr__categories">
-                                <span class="category-badge"><?= $value['category']; ?></span>
+                            <td class="td__categories">
+                                <div class="categories-badge">
+                                    <span class="category-badge"><?= $value['category']; ?></span>
+                                </div>
                             </td>
-                            <td class="tr__published">
-                                <p class="text_s"><?= ShortDate($value['published']); ?></p>
+                            <td class="td__status">
+                                <div>
+                                    <?php if ($value['status'] == 'publish'): ?>
+                                        <span class="badge__publish">เผยแพร่</span>
+                                    <?php elseif ($value['status'] == 'unpublish'): ?>
+                                        <span class="badge__unpublish">ไม่เผยแพร่</span>
+                                    <?php endif; ?>
+                                </div>
                             </td>
-                            <td class="tr__action">
+                            <td class="td__action">
                                 <div class="actions-buttons">
                                     <div class="tooltip">
                                         <span class="tooltip-text">ดูรายละเอียด</span>
-                                        <a href="/manage-books/view/<?= $value['id']; ?>" class="btn__view">
+                                        <a href="/manage-books/view/<?= $value['book_id']; ?>" class="btn__view">
                                             <i class="fas fa-eye"></i>
                                         </a>
                                     </div>
                                     <div class="tooltip">
                                         <span class="tooltip-text">แก้ไขข้อมูล</span>
-                                        <a href="/manage-books/edit/<?= $value['id']; ?>" class="btn__edit">
+                                        <a href="/manage-books/edit/<?= $value['book_id']; ?>" class="btn__edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                     </div>
-                                    <form action="<?php htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST" class="delete-form">
+                                    <form action="<?= htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST"
+                                        class="delete-form">
                                         <div class="tooltip">
                                             <span class="tooltip-text">ลบหนังสือ</span>
-                                            <button type="button" class="btn__delete" data-modal="<?= $value['id']; ?>" onclick="showDialog(this)">
+                                            <span type="button" class="btn__delete" data-modal="<?= $value['id']; ?>"
+                                                onclick="toggleDropdown(this)">
                                                 <i class="fas fa-trash"></i>
-                                            </button>
+                                            </span>
+                                        </div>
 
-                                            <div class="confirmation-dialog" id="modal-<?= $value['id']; ?>">
-                                                <input type="hidden" name="id" value="<?= $value['id']; ?>">
-                                                <button class="delete-button" type="submit">
-                                                    <i class="fas fa-trash"></i>
-                                                    ลบ
-                                                </button>
+                                        <!-- Dropdown Menu -->
+                                        <div class="dropdown-menu">
+                                            <a href="/manage-users/view/<?= $value['id']; ?>" class="dropdown-item">
+                                                <i class="fas fa-eye"></i> ดูรายละเอียด
+                                            </a>
+                                            <a href="/manage-users/edit/<?= $value['id']; ?>" class="dropdown-item">
+                                                <i class="fas fa-edit"></i> แก้ไขข้อมูล
+                                            </a>
+                                            <div class="dropdown-divider"></div>
+                                            <div class="dropdown-item danger" onclick="showConfirmDialog(<?= $value['id']; ?>)">
+                                                <i class="fas fa-trash"></i> ลบบัญชี
                                             </div>
                                         </div>
                                     </form>
@@ -313,7 +333,7 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                             </td>
                         </tr>
                     <?php endforeach; ?>
-                <?php else : ?>
+                <?php else: ?>
                     <!-- เมื่อไม่มีค่าหนังสือในระบบ -->
                     <tr>
                         <td colspan="4" class="not__found">
@@ -339,63 +359,3 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
 
     <div class="dialog-overlay" id="dialog-overlay"></div>
 </section>
-
-<script>
-    let activeDialog = null;
-
-    function showDialog(triggerBtn) {
-        event.stopPropagation();
-
-        const modalId = triggerBtn.getAttribute('data-modal');
-        const dialog = document.getElementById(`modal-${modalId}`);
-
-        // ปิดตัวอื่นก่อน
-        if (activeDialog && activeDialog !== dialog) {
-            activeDialog.style.display = 'none';
-            document.body.classList.remove('dialog-open');
-        }
-
-        // toggle
-        const isVisible = dialog.style.display === 'block';
-        dialog.style.display = isVisible ? 'none' : 'block';
-        activeDialog = isVisible ? null : dialog;
-
-        // กำหนดให้ table ไม่ hover ได้
-        const table = triggerBtn.closest('table');
-        if (table) {
-            if (!isVisible) {
-                table.classList.add('table-disabled-hover');
-            } else {
-                table.classList.remove('table-disabled-hover');
-            }
-        }
-    }
-
-    // ปิดเมื่อคลิกนอก
-    document.addEventListener('click', function(e) {
-        if (activeDialog && !activeDialog.contains(e.target)) {
-            activeDialog.style.display = 'none';
-            const table = activeDialog.closest('table');
-            if (table) table.classList.remove('table-disabled-hover');
-            activeDialog = null;
-        }
-    });
-</script>
-
-<div class="dropdown">
-    <button class="dropdown-toggle" onclick="toggleDropdown()">
-        <i class="fas fa-ellipsis-v"></i>
-    </button>
-    <div class="dropdown-menu" id="dropdown-3">
-        <a href="/manage-users/view/3" class="dropdown-item">
-            <i class="fas fa-eye"></i> ดูรายละเอียด
-        </a>
-        <a href="/manage-users/edit/3" class="dropdown-item">
-            <i class="fas fa-edit"></i> แก้ไขข้อมูล
-        </a>
-        <div class="dropdown-divider"></div>
-        <div class="dropdown-item danger" onclick="showConfirmDialog()">
-            <i class="fas fa-trash"></i> ลบบัญชี
-        </div>
-    </div>
-</div>

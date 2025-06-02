@@ -12,19 +12,15 @@ class LogsController
     }
 
     // ฟังก์ชันสำหรับบันทึก Log
-    public function logAction($user_id, $action, $oldData, $data)
+    public function logAction($user_id, $action, $oldData, $data, $status, $message)
     {
-        return $this->logModel->saveUserLog($user_id, $action, $oldData, $data);
+        return $this->logModel->saveUserLog($user_id, $action, $oldData, $data, $status, $message);
     }
 
     // ฟังก์ชันสำหรับบันทึก Log ของการจัดการหนังสือ
-    public function logBookAction($data, $action, $oldData)
+    public function logBookAction($book_id, $action, $oldData, $data)
     {
-
-        if ($oldData != null) {
-            return $this->logModel->saveBookLogUpdate($data, $action, $oldData);
-        }
-        return $this->logModel->saveBookLog($data, $action);
+        return $this->logModel->saveBookLog($book_id, $action, $oldData, $data);
     }
 
     // ฟังก์์ชันเรีกยดู Log

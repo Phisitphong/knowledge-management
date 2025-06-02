@@ -20,13 +20,19 @@ class UserController
     public function createUser($data)
     {
         if ($this->validateData($data)) {
-            $newUserId = $this->model->createUser($data); // สมมุติว่า return id
-            $this->logController->logAction($newUserId, 'create', null, $data);
-            Flash::set('success', 'บันทึกข้อมูลสำเร็จ');
+            $newUserId = $this->model->createUser($data);
+            if ($newUserId) {
+                $this->logController->logAction($newUserId, 'CREATE', null, $data, 'SUCCESS', 'User created successfully');
+                Flash::set('success', 'บันทึกข้อมูลสำเร็จ');
+            } else {
+                $this->logController->logAction(0, 'create', null, $data, 'FAIL', 'Failed to create user in DB');
+                $_SESSION['errorAlert'] = "Failed to create user.";
+            }
             header('Location: /manage-users/add');
             exit();
         }
 
+        $this->logController->logAction(0, 'create', null, $data, 'FAIL', 'Invalid input data');
         $_SESSION['errorAlert'] = "Invalid input data.";
         header('Location: /manage-users/add');
         exit();
@@ -58,29 +64,29 @@ class UserController
     }
 
     // ฟังก์ชันแก้ไขข้อมูล
-    public function updateUser($dataID, $data)
-    {
-        if ($this->validateData($data)) {
-            // ดึงข้อมูลเก่าก่อนการอัปเดต
-            $oldData = $this->model->getUserById($dataID);
+    // public function updateUser($dataID, $data)
+    // {
+    //     if ($this->validateData($data)) {
+    //         // ดึงข้อมูลเก่าก่อนการอัปเดต
+    //         $oldData = $this->model->getUserById($dataID);
 
-            // อัพเดตข้อมูลผู้ใช้
-            $this->model->updateUser($dataID, $data);
+    //         // อัพเดตข้อมูลผู้ใช้
+    //         $this->model->updateUser($dataID, $data);
 
-            // บันทึกประวัติการจัดการบัญชี
-            $this->logController->logAction($dataID, 'update', $oldData, $data); // บันทึกการอัปเดตผู้ใช้
+    //         // บันทึกประวัติการจัดการบัญชี
+    //         $this->logController->logAction($dataID, 'update', $oldData, $data); // บันทึกการอัปเดตผู้ใช้
 
-            // ตั้งค่า session success และเปลี่ยนเส้นทางเมื่อสำเร็จ
-            Flash::set('success', 'บันทึกข้อมูล');
-            // ตรวจสอบว่ามีการอัปเดตข้อมูลหรือไม่
+    //         // ตั้งค่า session success และเปลี่ยนเส้นทางเมื่อสำเร็จ
+    //         Flash::set('success', 'บันทึกข้อมูล');
+    //         // ตรวจสอบว่ามีการอัปเดตข้อมูลหรือไม่
 
-            header('Location: /manage-users/edit/' . $dataID);
-            exit();
-        }
-        // Redirect ในกรณีที่ validate ไม่ผ่านหรืออัปเดตไม่สำเร็จ
-        header('Location: /manage-users');
-        exit();
-    }
+    //         header('Location: /manage-users/edit/' . $dataID);
+    //         exit();
+    //     }
+    //     // Redirect ในกรณีที่ validate ไม่ผ่านหรืออัปเดตไม่สำเร็จ
+    //     header('Location: /manage-users');
+    //     exit();
+    // }
 
 
     // ฟังก์ชันลบข้อมูล

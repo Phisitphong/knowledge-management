@@ -22,7 +22,13 @@ class HomeController
 
     public function signout()
     {
-        loadView('', 'Auth/signout');
+        require_once $_SERVER['DOCUMENT_ROOT'] . '/controllers/AuthController.php';
+
+        $database = new Database();
+        $db = $database->conn;
+
+        $authController = new AuthController($db);
+        $authController->logout();
     }
 
     // private function getUserByID($id)

@@ -77,494 +77,8 @@ $keyLabels = $activeConfig['labels'];
 
 ?>
 
-<!-- ส่วนหัว -->
-<style>
-    /* สไตล์หลักสำหรับหน้า LOG */
-    .SearchFilter {
-        margin-bottom: 25px;
-        position: relative;
-    }
-
-    .inputSearchFilter {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    /* สไตล์การค้นหา */
-    .inputSearch {
-        display: flex;
-        max-width: 400px;
-        position: relative;
-    }
-
-    .styled-search-input {
-        width: 100%;
-        padding: 12px 15px;
-        border: 1px solid #e0e0e0;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        transition: border-color 0.2s ease;
-        outline: none;
-    }
-
-    .styled-search-input:focus {
-        border-color: #3f51b5;
-        box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.1);
-    }
-
-    .styled-search-button {
-        position: absolute;
-        right: 0;
-        top: 0;
-        height: 100%;
-        width: 45px;
-        border: none;
-        background: transparent;
-        color: #3f51b5;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    /* สไตล์ตัวกรอง */
-    .inputFilterContainer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .inputFilter {
-        display: flex;
-        background-color: #f5f7fa;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .inputFilter a {
-        padding: 10px 15px;
-        text-decoration: none;
-        color: #555;
-        font-size: 0.85rem;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        transition: all 0.2s ease;
-    }
-
-    .inputFilter a:hover {
-        background-color: #e8eaf6;
-        color: #3f51b5;
-    }
-
-    .inputFilter a.active {
-        background-color: #3f51b5;
-        color: white;
-    }
-
-    .inputFilter a i {
-        font-size: 0.8rem;
-    }
-
-    .moreFilterBtn {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 10px 15px;
-        background-color: #e8eaf6;
-        color: #3f51b5;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 0.85rem;
-        transition: background-color 0.2s ease;
-    }
-
-    .moreFilterBtn:hover {
-        background-color: #c5cae9;
-    }
-
-    /* สไตล์ Modal ฟิลเตอร์ */
-    .inputMoreFilter {
-        display: none;
-        position: absolute;
-        top: 100%;
-        right: 0;
-        margin-top: 10px;
-        width: 100%;
-        max-width: 600px;
-        background-color: white;
-        border-radius: 10px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-    }
-
-    .search-container {
-        padding: 20px;
-    }
-
-    .search-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-    }
-
-    .search-title {
-        font-size: 1.2rem;
-        margin: 0;
-        color: #333;
-    }
-
-    .close-modal {
-        font-size: 1.5rem;
-        color: #777;
-        cursor: pointer;
-        line-height: 1;
-    }
-
-    .search-row {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 15px;
-    }
-
-    .search-group {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .search-group label {
-        font-size: 0.85rem;
-        color: #555;
-    }
-
-    .search-input {
-        padding: 10px 12px;
-        border: 1px solid #e0e0e0;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        width: 100%;
-        transition: border-color 0.2s ease;
-    }
-
-    .search-input:focus {
-        border-color: #3f51b5;
-        box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.1);
-        outline: none;
-    }
-
-    .search-actions {
-        display: flex;
-        gap: 10px;
-        justify-content: flex-end;
-    }
-
-    .btn {
-        padding: 10px 16px;
-        border: none;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-secondary {
-        background-color: #f5f5f5;
-        color: #333;
-    }
-
-    .btn {
-        background-color: #3f51b5;
-        color: white;
-    }
-
-    .btn:hover {
-        background-color: #303f9f;
-    }
-
-    .btn-secondary:hover {
-        background-color: #e0e0e0;
-    }
-
-    /* สไตล์ตัวกรองที่เลือก */
-    .active-filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin: 15px 0;
-    }
-
-    .filter-tag {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 6px 12px;
-        background-color: #e8eaf6;
-        color: #3f51b5;
-        border-radius: 16px;
-        font-size: 0.8rem;
-    }
-
-    .filter-tag .remove {
-        cursor: pointer;
-        font-weight: bold;
-        margin-left: 5px;
-    }
-
-    /* สไตล์รายการ Log */
-    .user-log-list {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    .user-log-list-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 5px;
-    }
-
-    .user-log-list-header p {
-        margin: 0;
-    }
-
-    .user-log-list-header .bold {
-        font-size: 1.1rem;
-        color: #333;
-    }
-
-    .user-log-list-header .count {
-        font-size: 0.9rem;
-        color: #666;
-    }
-
-    .user-log-list-header .count .bold {
-        font-size: 0.9rem;
-        color: #3f51b5;
-    }
-
-    .user-log-card {
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        background-color: white;
-        overflow: hidden;
-    }
-
-    .log-header {
-        padding: 16px 20px;
-        border-bottom: 1px solid #f0f0f0;
-    }
-
-    .log-header__details {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-    }
-
-    .log-header__details--name {
-        font-weight: 600;
-        font-size: 1rem;
-        color: #333;
-    }
-
-    .log-status {
-        display: flex;
-        align-items: center;
-    }
-
-    .status {
-        padding: 5px 10px;
-        border-radius: 16px;
-        font-size: 0.75rem;
-        font-weight: 500;
-    }
-
-    .status.active {
-        background-color: #e8f5e9;
-        color: #2e7d32;
-    }
-
-    .status.update {
-        background-color: #e3f2fd;
-        color: #1565c0;
-    }
-
-    .status.inactive {
-        background-color: #ffebee;
-        color: #c62828;
-    }
-
-    .log__details p {
-        margin: 5px 0;
-        font-size: 0.85rem;
-        color: #666;
-        line-height: 1.5;
-    }
-
-    .bold {
-        font-weight: 600;
-        color: #444;
-    }
-
-    /* สไตล์ปุ่มดูรายละเอียด */
-    .toggle-log-btn {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px;
-        background-color: #f5f7fa;
-        border: none;
-        border-top: 1px solid #eee;
-        cursor: pointer;
-        font-size: 0.85rem;
-        color: #3f51b5;
-        transition: background-color 0.2s ease;
-    }
-
-    .toggle-log-btn:hover {
-        background-color: #e8eaf6;
-    }
-
-    .toggle-icon {
-        transition: transform 0.3s ease;
-    }
-
-    .toggle-log-btn.active .toggle-icon {
-        transform: rotate(180deg);
-    }
-
-    /* สไตล์รายละเอียดการเปลี่ยนแปลง */
-    .log-changes {
-        padding: 15px 20px;
-        background-color: #fafafa;
-        border-top: 1px solid #eee;
-    }
-
-    .log-changes.hidden {
-        display: none;
-    }
-
-    .log-changes p {
-        margin: 0 0 10px 0;
-        font-size: 0.9rem;
-    }
-
-    .log-changes ul {
-        margin: 0;
-        padding-left: 20px;
-    }
-
-    .log-changes li {
-        font-size: 0.85rem;
-        color: #555;
-        margin-bottom: 5px;
-        line-height: 1.5;
-    }
-
-    /* สไตล์เมื่อไม่พบข้อมูล */
-    .logs__empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 50px 20px;
-        background-color: white;
-        border-radius: 8px;
-        border: 1px dashed #e0e0e0;
-    }
-
-    .logs__empty i {
-        font-size: 3rem;
-        color: #b0bec5;
-        margin-bottom: 15px;
-    }
-
-    .not__found__text {
-        font-size: 1rem;
-        color: #757575;
-        margin: 0;
-    }
-</style>
-
-<script>
-    /* JavaScript เพื่อการทำงาน Modal และการแสดงรายละเอียด */
-    function toggleLogChanges(button) {
-        const logChangesElem = button.nextElementSibling;
-        logChangesElem.classList.toggle('hidden');
-        button.classList.toggle('active');
-
-        const toggleText = button.querySelector('.toggle-text');
-
-        if (logChangesElem.classList.contains('hidden')) {
-            toggleText.textContent = 'ดูรายละเอียดการเปลี่ยนแปลง';
-        } else {
-            toggleText.textContent = 'ซ่อนรายละเอียด';
-        }
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const openMoreFilter = document.getElementById('openMoreFilter');
-        const closeMoreFilter = document.getElementById('closeMoreFilter');
-        const moreFilterModal = document.getElementById('moreFilterModal');
-
-        if (openMoreFilter && moreFilterModal) {
-            openMoreFilter.addEventListener('click', function() {
-                moreFilterModal.style.display = 'block';
-            });
-        }
-
-        if (closeMoreFilter && moreFilterModal) {
-            closeMoreFilter.addEventListener('click', function() {
-                moreFilterModal.style.display = 'none';
-            });
-        }
-
-        // ปิด Modal เมื่อคลิกนอกพื้นที่
-        window.addEventListener('click', function(e) {
-            if (moreFilterModal && e.target == moreFilterModal) {
-                moreFilterModal.style.display = 'none';
-            }
-        });
-
-        // รีเซ็ตฟอร์ม
-        const resetBtn = document.getElementById('resetBtn');
-
-        if (resetBtn) {
-            resetBtn.addEventListener('click', function() {
-                const inputs = document.querySelectorAll('.search-input');
-
-                inputs.forEach(input => {
-                    if (input.tagName === 'SELECT') {
-                        input.selectedIndex = 0;
-                    } else {
-                        input.value = '';
-                    }
-                });
-            });
-        }
-
-        // ค้นหา (ตัวอย่างเท่านั้น - ต้องปรับให้เข้ากับการส่งข้อมูลจริง)
-        const searchBtn = document.getElementById('searchBtn');
-
-        if (searchBtn) {
-            searchBtn.addEventListener('click', function() {
-                // TODO: Implement your search logic here
-                moreFilterModal.style.display = 'none';
-            });
-        }
-    });
-</script>
 <!-- ค้นหาและฟิลเตอร์ -->
-<div class="SearchFilter" method="GET" action="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
+<!-- <div class="SearchFilter" method="GET" action="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
     <div class="inputSearchFilter">
         <?php
         $search = "";
@@ -574,33 +88,34 @@ $keyLabels = $activeConfig['labels'];
         ?>
         <form method="GET" action="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
             <div class="inputSearch">
-                <input type="search" name="s" placeholder="ค้นหา" value="<?= $search ?? ''; ?>" class="styled-search-input">
+                <input type="search" name="s" placeholder="ค้นหา" value="<?= $search ?? ''; ?>"
+                    class="styled-search-input">
                 <button type="submit" class="styled-search-button">
                     <i class="fa-solid fa-search"></i>
                 </button>
             </div>
         </form>
-        <!-- InputFilter สไตล์ Apple -->
         <div class="inputFilterContainer">
             <div class="inputFilter">
-                <a href="<?= BASE_URL; ?>/logs-books/create" class="<?= $request_uri === '/logs-books/create' ? 'active' : ''; ?>">
+                <a href="<?= BASE_URL; ?>/logs-books/create"
+                    class="<?= $request_uri === '/logs-books/create' ? 'active' : ''; ?>">
                     <i class="fas fa-plus-circle"></i> สร้าง
                 </a>
-                <a href="<?= BASE_URL; ?>/logs-books/update" class="<?= $request_uri === '/logs-books/update' ? 'active' : ''; ?>">
+                <a href="<?= BASE_URL; ?>/logs-books/update"
+                    class="<?= $request_uri === '/logs-books/update' ? 'active' : ''; ?>">
                     <i class="fas fa-edit"></i> แก้ไข
                 </a>
-                <a href="<?= BASE_URL; ?>/logs-books/delete" class="<?= $request_uri === '/logs-books/delete' ? 'active' : ''; ?>">
+                <a href="<?= BASE_URL; ?>/logs-books/delete"
+                    class="<?= $request_uri === '/logs-books/delete' ? 'active' : ''; ?>">
                     <i class="fas fa-trash-alt"></i> ลบ
                 </a>
             </div>
 
-            <!-- ปุ่มเปิด Modal ฟิลเตอร์ -->
             <span class="moreFilterBtn" id="openMoreFilter">
                 <i class="fas fa-filter"></i> ตั้งค่าการค้นหา
             </span>
         </div>
     </div>
-    <!-- InputMoreFilter Modal สไตล์ Apple -->
     <div class="inputMoreFilter" id="moreFilterModal">
         <div class="search-container">
             <div class="search-header">
@@ -642,7 +157,7 @@ $keyLabels = $activeConfig['labels'];
             </div>
         </div>
     </div>
-</div>
+</div> -->
 
 <!-- แสดงตัวกรองที่เลือก -->
 <!-- <div class="active-filters">
@@ -654,301 +169,225 @@ $keyLabels = $activeConfig['labels'];
         </div>
     </div> -->
 
+<div class="log__container">
+    <!-- <div class="log-header">
+        <h1 class="log-title">Admin Account Management Log</h1>
+        <p class="log-subtitle">ประวัติการจัดการบัญชีผู้ใช้โดยผู้ดูแลระบบ</p>
+    </div>
 
-<?php if (!empty($displayLog)): ?>
-    <div class="log-wrapper">
-        <div class="log-header-bar">
-            <h2><?= $headerTable; ?></h2>
-            <p class="log-count">📄 <strong><?= count($displayLog); ?></strong> รายการ</p>
-            <button id="toggleDarkMode" class="btn-toggle-mode">🌙 Dark Mode</button>
+    <div class="filters">
+        <div class="filter-group">
+            <label class="filter-label">การดำเนินการ:</label>
+            <select class="filter-select" id="actionFilter">
+                <option value="">ทั้งหมด</option>
+                <option value="create">สร้างบัญชี</option>
+                <option value="update">แก้ไขบัญชี</option>
+                <option value="delete">ลบบัญชี</option>
+            </select>
         </div>
 
-        <div class="log-grid">
-            <?php foreach ($displayLog as $log):
-                $oldData = json_decode($log['log_details'], true);
-                $newData = json_decode($log['log_newdetails'], true);
-            ?>
-                <div class="log-card">
-                    <div class="log-card-header">
-                        <div class="log-title">
-                            <strong>
-                                <?= htmlspecialchars($newData['book_name'] ?? $oldData['book_name'] ?? '') ?>
+        <div class="filter-group">
+            <label class="filter-label">สถานะ:</label>
+            <select class="filter-select" id="statusFilter">
+                <option value="">ทั้งหมด</option>
+                <option value="success">สำเร็จ</option>
+                <option value="failed">ล้มเหลว</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label">วันที่:</label>
+            <input type="date" class="filter-input" id="dateFilter">
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label">ค้นหา:</label>
+            <input type="text" class="filter-input" placeholder="ชื่อผู้ดูแล หรือ อีเมล" id="searchFilter">
+        </div>
+    </div> -->
+
+    <?php if (!empty($displayLog)): ?>
+        <div class="log__header">
+            <h2><?= $headerTable; ?></h2>
+            <p class="log-count"><strong><?= count($displayLog); ?></strong> รายการ</p>
+        </div>
+    <?php endif; ?>
+
+    <div class="table__log">
+        <table class="table">
+            <thead class="table__log__header">
+                <tr class="table__log__header">
+                    <th class="bold">วันที่/เวลา</th>
+                    <th class="bold">ผู้ดูแลระบบ</th>
+                    <th class="bold">การดำเนินการ</th>
+                    <th class="bold">เป้าหมาย</th>
+                    <th class="bold">สถานะ</th>
+                    <th class="bold"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($displayLog)): ?>
+                    <?php foreach ($displayLog as $index => $log):
+                        $oldData = json_decode($log['log_details'], true);
+                        $newData = json_decode($log['log_newdetails'], true);
+                        $hasChanges = strtoupper($log['log_action']) === 'UPDATE' && !empty($oldData) && !empty($newData);
+                        $uniqueId = 'log-' . ($log['log_id'] ?? $index);
+                        ?>
+                        <tr class="log-row">
+                            <td>
+                                <?= FullDate($log['log_date']); ?><br>
+                                <span class="log-time"><?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?></span>
+                            </td>
+                            <td>
                                 <?= htmlspecialchars($newData['title'] ?? $oldData['title'] ?? '') ?>
                                 <?= htmlspecialchars($newData['firstname'] ?? $oldData['firstname'] ?? '') ?>
                                 <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
-                            </strong>
-                            <div class="log-badge">
+                            </td>
+                            <td>
                                 <?= match (strtoupper($log['log_action'])) {
                                     'CREATE' => '<span class="status status-create">สร้าง</span>',
                                     'UPDATE' => '<span class="status status-update">อัปเดต</span>',
                                     'DELETE' => '<span class="status status-delete">ลบ</span>',
+                                    default => '<span class="status">' . htmlspecialchars($log['log_action']) . '</span>',
                                 }; ?>
-                            </div>
-                        </div>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($newData['book_name'] ?? $oldData['book_name'] ?? '') ?>
+                                <?= htmlspecialchars($newData['title'] ?? $oldData['title'] ?? '') ?>
+                                <?= htmlspecialchars($newData['firstname'] ?? $oldData['firstname'] ?? '') ?>
+                                <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
+                            </td>
+                            <td>
+                                <?= strtoupper($log['log_details']) === 'SUCCESS' ?
+                                    '<span class="status-success">สำเร็จ</span>' :
+                                    '<span class="status-failed">ล้มเหลว</span>'; ?>
+                            </td>
+                            <td>
+                                <?php if ($hasChanges): ?>
+                                    <button class="toggle-log-btn" onclick="toggleLogChanges('<?= $uniqueId ?>')">
+                                        <i class="fas fa-chevron-down toggle-icon" id="icon-<?= $uniqueId ?>"></i>
+                                        <span>รายละเอียด</span>
+                                    </button>
+                                <?php else: ?>
+                                    <span class="no-details">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <!-- <td><?= htmlspecialchars($log['log_ip'] ?? '') ?></td> -->
+                        </tr>
 
-                        <div class="log-meta">
-                            <?php if (strpos($_SERVER['REQUEST_URI'], "/logs-books") !== false): ?>
-                                <p>
-                                    📘 <strong><?= $detail_01; ?>:</strong> <?= htmlspecialchars($newData['pages'] ?? $oldData['pages'] ?? '-') ?> หน้า
-                                    | <strong><?= $detail_02; ?>:</strong> <?= htmlspecialchars($newData['category'] ?? $oldData['category'] ?? '-') ?>
-                                    | <strong><?= $detail_03; ?>:</strong> <?= htmlspecialchars($newData['department'] ?? $oldData['department'] ?? '-') ?>
-                                    <?php if (!empty($detail_04)): ?>
-                                        | <strong><?= $detail_04; ?>:</strong> <?= htmlspecialchars($newData['fiscal_year'] ?? $oldData['fiscal_year'] ?? '-') ?>
-                                    <?php endif; ?>
-                                </p>
-                            <?php else: ?>
-                                <p>
-                                    👤 <strong><?= $detail_01; ?>:</strong> <?= intval($newData['urole'] ?? $oldData['urole'] ?? 0) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป' ?>
-                                    | <strong><?= $detail_02; ?>:</strong> <?= FullDate($log['log_date']); ?>
-                                    | <strong><?= $detail_03; ?>:</strong> <?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?>
-                                </p>
-                            <?php endif; ?>
-                        </div>
-                    </div>
+                        <?php if ($hasChanges): ?>
+                            <tr class="log-changes hidden" id="details-<?= $uniqueId ?>">
+                                <td colspan="6">
+                                    <div class="log-details-inner" id="inner-<?= $uniqueId ?>">
+                                        <div class="log-details-content">
+                                            <div class="details-header">
+                                                <h4><?= $headerChange ?? 'รายละเอียดการเปลี่ยนแปลง'; ?></h4>
+                                            </div>
+                                            <div class="changes-list">
+                                                <?php
+                                                $hasValidChanges = false;
+                                                foreach ($oldData as $key => $oldValue):
+                                                    // Skip password if new password is empty
+                                                    if ($key === 'password' && empty($newData[$key]))
+                                                        continue;
 
-                    <?php if (strtoupper($log['log_action']) === 'UPDATE' && !empty($oldData) && !empty($newData)): ?>
-                        <button class="toggle-log-btn" onclick="toggleLogChanges(this)">
-                            <i class="fas fa-chevron-down toggle-icon"></i>
-                            <span class="toggle-text">ดูรายละเอียดการเปลี่ยนแปลง</span>
-                        </button>
-                        <div class="log-changes hidden">
-                            <p><strong><?= $headerChange; ?></strong></p>
-                            <ul>
-                                <?php foreach ($oldData as $key => $oldValue):
-                                    if ($key === 'password' && empty($newData[$key])) continue;
-                                    if (!isset($newData[$key]) || strval($newData[$key]) === strval($oldValue)) continue;
+                                                    // Skip if no change detected
+                                                    if (!isset($newData[$key]) || strval($newData[$key]) === strval($oldValue))
+                                                        continue;
 
-                                    $label = $keyLabels[$key] ?? ucfirst($key);
+                                                    $hasValidChanges = true;
+                                                    $label = $keyLabels[$key] ?? ucfirst($key);
+                                                    ?>
+                                                    <div class="change-item">
+                                                        <span class="change-field"><?= htmlspecialchars($label) ?>:</span>
+                                                        <?php if ($key === 'password'): ?>
+                                                            <div class="change-value">
+                                                                <span class="change-status">รหัสผ่านถูกเปลี่ยนเป็น</span>
+                                                                <span class="change-new">"<?= htmlspecialchars($newData[$key]) ?>"</span>
+                                                            </div>
+                                                        <?php elseif ($key === 'urole'): ?>
+                                                            <?php
+                                                            $oldRole = intval($oldValue) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
+                                                            $newRole = intval($newData[$key]) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
+                                                            ?>
+                                                            <div class="change-value">
+                                                                <span class="change-old">"<?= htmlspecialchars($oldRole) ?>"</span>
+                                                                <span class="change-arrow">→</span>
+                                                                <span class="change-new">"<?= htmlspecialchars($newRole) ?>"</span>
+                                                            </div>
+                                                        <?php else: ?>
+                                                            <div class="change-value">
+                                                                <span class="change-old">"<?= htmlspecialchars($oldValue) ?>"</span>
+                                                                <span class="change-arrow">→</span>
+                                                                <span class="change-new">"<?= htmlspecialchars($newData[$key]) ?>"</span>
+                                                            </div>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                <?php endforeach; ?>
 
-                                    if ($key === 'password') {
-                                        echo "<li>{$label} ถูกเปลี่ยนเป็น \"" . htmlspecialchars($newData[$key]) . "\"</li>";
-                                    } elseif ($key === 'urole') {
-                                        $oldRole = intval($oldValue) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
-                                        $newRole = intval($newData[$key]) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
-                                        echo "<li>{$label}: \"{$oldRole}\" → \"{$newRole}\"</li>";
-                                    } else {
-                                        echo "<li>{$label} \"" . htmlspecialchars($oldValue) . "\" เปลี่ยนเป็น \"" . htmlspecialchars($newData[$key]) . "\"</li>";
-                                    }
-                                endforeach; ?>
-                            </ul>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-        </div>
+                                                <?php if (!$hasValidChanges): ?>
+                                                    <div class="no-changes">
+                                                        <i class="fas fa-info-circle"></i>
+                                                        <span>ไม่พบการเปลี่ยนแปลงข้อมูล</span>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="6" class="logs__empty">
+                            <i class="fas fa-circle-exclamation"></i>
+                            <p class="not__found__text">ไม่พบประวัติการจัดการ</p>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
-<?php else: ?>
-    <div class="logs__empty">
-        <i class="fas fa-circle-exclamation"></i>
-        <p class="not__found__text">ไม่พบประวัติการจัดการ</p>
-    </div>
-<?php endif; ?>
+</div>
+
+<div class="pagination">
+    <button class="pagination-btn" id="prevBtn" onclick="changePage(-1)">← ก่อนหน้า</button>
+    <span class="pagination-info" id="pageInfo">หน้า 1 จาก 10</span>
+    <button class="pagination-btn" id="nextBtn" onclick="changePage(1)">ถัดไป →</button>
+</div>
 
 
-<style>
-    :root {
-        --primary: #007aff;
-        --bg: #fff;
-        --card-bg: #f9f9f9;
-        --text: #333;
-        --border: #ddd;
-    }
 
-    body.dark-mode {
-        --bg: #1e1e1e;
-        --card-bg: #2a2a2a;
-        --text: #f0f0f0;
-        --border: #444;
-    }
-
-    body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        margin: 0;
-        padding: 0;
-    }
-
-    .log-wrapper {
-        max-width: 1100px;
-        margin: auto;
-        padding: 40px 20px;
-    }
-
-    .log-header-bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 24px;
-    }
-
-    .log-header-bar h2 {
-        font-size: 24px;
-        font-weight: 600;
-    }
-
-    .log-count {
-        font-size: 14px;
-        color: var(--text);
-    }
-
-    .btn-toggle-mode {
-        padding: 6px 14px;
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 13px;
-    }
-
-    .log-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-        gap: 20px;
-    }
-
-    .log-card {
-        background: var(--card-bg);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        transition: box-shadow 0.2s ease;
-    }
-
-    .log-card:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .log-title {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .status {
-        font-size: 12px;
-        padding: 3px 10px;
-        border-radius: 12px;
-        font-weight: 500;
-    }
-
-    .status-create {
-        background: #e6f0ff;
-        color: #007aff;
-    }
-
-    .status-update {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .status-delete {
-        background: #f8d7da;
-        color: #721c24;
-    }
-
-    .log-meta p {
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .toggle-log-btn {
-        margin-top: 10px;
-        font-size: 14px;
-        color: var(--primary);
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .toggle-icon {
-        transition: transform 0.3s ease;
-    }
-
-    .rotate-180 {
-        transform: rotate(180deg);
-    }
-
-    .log-changes {
-        margin-top: 12px;
-        border-top: 1px dashed var(--border);
-        padding-top: 12px;
-        font-size: 14px;
-    }
-
-    .log-changes ul {
-        padding-left: 20px;
-        margin-top: 6px;
-    }
-
-    .log-changes li {
-        margin-bottom: 6px;
-    }
-
-    .logs__empty {
-        text-align: center;
-        padding: 60px;
-        color: #999;
-    }
-
-    .hidden {
-        display: none;
-    }
-</style>
-
-
-<script>
-    function toggleLogChanges(btn) {
-        const changes = btn.nextElementSibling;
-        const icon = btn.querySelector('.toggle-icon');
-        const text = btn.querySelector('.toggle-text');
-
-        changes.classList.toggle('hidden');
-        icon.classList.toggle('rotate-180');
-
-        text.textContent = changes.classList.contains('hidden') ? "ดูรายละเอียดการเปลี่ยนแปลง" : "ซ่อนรายละเอียด";
-    }
-
-    // Toggle Dark Mode
-    document.getElementById('toggleDarkMode')?.addEventListener('click', function() {
-        document.body.classList.toggle('dark-mode');
-        this.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
-    });
-</script>
-
-
-<script>
-    function toggleLogChanges(btn) {
-        const logChanges = btn.nextElementSibling;
-        const icon = btn.querySelector('.toggle-icon');
-        const text = btn.querySelector('.toggle-text');
-
-        logChanges.classList.toggle('hidden');
-        icon.classList.toggle('rotate-180');
-
-        if (logChanges.classList.contains('hidden')) {
-            text.textContent = 'ดูรายละเอียดการเปลี่ยนแปลง';
-        } else {
-            text.textContent = 'ซ่อนรายละเอียด';
-        }
-    }
-</script>
-
+<!-- <td>
+    <?php if (strpos($_SERVER['REQUEST_URI'], "/logs-books") !== false): ?>
+        <?= $detail_01; ?>: <?= htmlspecialchars($newData['pages'] ?? $oldData['pages'] ?? '-') ?> หน้า,
+        <?= $detail_02; ?>: <?= htmlspecialchars($newData['category'] ?? $oldData['category'] ?? '-') ?>,
+        <?= $detail_03; ?>: <?= htmlspecialchars($newData['department'] ?? $oldData['department'] ?? '-') ?>
+        <?php if (!empty($detail_04)): ?>
+            , <?= $detail_04; ?>:
+            <?= htmlspecialchars($newData['fiscal_year'] ?? $oldData['fiscal_year'] ?? '-') ?>
+        <?php endif; ?>
+    <?php else: ?>
+        <?= $detail_01; ?>:
+        <?= intval($newData['urole'] ?? $oldData['urole'] ?? 0) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป' ?>,
+        <?= $detail_02; ?>: <?= FullDate($log['log_date']); ?>,
+        <?= $detail_03; ?>: <?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?>
+    <?php endif; ?>
+</td> -->
 
 <!-- <script>
-    function toggleLogChanges(button) {
+    function toggleLogChanges() {
         const allLogs = document.querySelectorAll('.log-changes');
         const allButtons = document.querySelectorAll('.toggle-log-btn');
-        const targetLog = button.nextElementSibling;
-        const isOpen = targetLog.classList.contains("show");
+        // const targetLog = button.nextElementSibling;
+        // const isOpen = targetLog.classList.contains("show");
+
+        // const detailsRow = document.getElementById('details-' + uniqueId);
+        // const icon = document.getElementById('icon-' + uniqueId);
+
+        allLogs.classList.add('show');
+        icon.classList.add('rotated');
 
         // ปิดทั้งหมดก่อน
         allLogs.forEach(log => log.classList.remove("show"));
@@ -970,25 +409,64 @@ $keyLabels = $activeConfig['labels'];
             if (text) text.textContent = "ซ่อนรายละเอียด";
         }
     }
-</script>
+</script> -->
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    function toggleLogChanges(uniqueId) {
+        const allRows = document.querySelectorAll('.log-changes');
+        const allButtons = document.querySelectorAll('.toggle-log-btn');
+        const allInners = document.querySelectorAll('.log-details-inner');
+
+        const row = document.getElementById('details-' + uniqueId);
+        const inner = document.getElementById('inner-' + uniqueId);
+        const button = document.querySelector(`button[onclick="toggleLogChanges('${uniqueId}')"]`);
+        const icon = document.getElementById('icon-' + uniqueId);
+        const text = button.querySelector('span');
+
+        const isOpen = inner.classList.contains('show');
+
+        // ปิดทั้งหมดก่อน
+        allInners.forEach(innerEl => innerEl.classList.remove('show'));
+        allRows.forEach(rowEl => rowEl.classList.add('hidden'));
+        allButtons.forEach(btn => {
+            btn.classList.remove('active');
+            const icon = btn.querySelector('.toggle-icon');
+            const text = btn.querySelector('span');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+            if (text) text.textContent = 'รายละเอียด';
+        });
+
+        // เปิดแถวที่คลิก
+        if (!isOpen) {
+            row.classList.remove('hidden');
+            setTimeout(() => {
+                inner.classList.add('show');
+            }, 10);
+
+            button.classList.add('active');
+            if (icon) icon.style.transform = 'rotate(180deg)';
+            if (text) text.textContent = 'ซ่อนรายละเอียด';
+        }
+    }
+</script>
+
+<!-- <script>
+    document.addEventListener('DOMContentLoaded', function () {
         // เปิด-ปิด Modal
         const moreFilterModal = document.getElementById('moreFilterModal');
         const openMoreFilterBtn = document.getElementById('openMoreFilter');
         const closeMoreFilterBtn = document.getElementById('closeMoreFilter');
 
-        openMoreFilterBtn.addEventListener('click', function() {
+        openMoreFilterBtn.addEventListener('click', function () {
             moreFilterModal.classList.add('active');
         });
 
-        closeMoreFilterBtn.addEventListener('click', function() {
+        closeMoreFilterBtn.addEventListener('click', function () {
             moreFilterModal.classList.remove('active');
         });
 
         // ปิด modal เมื่อคลิกพื้นหลัง
-        window.addEventListener('click', function(event) {
+        window.addEventListener('click', function (event) {
             if (event.target === moreFilterModal) {
                 moreFilterModal.classList.remove('active');
             }
@@ -998,7 +476,7 @@ $keyLabels = $activeConfig['labels'];
         const searchBtn = document.getElementById('searchBtn');
         const resetBtn = document.getElementById('resetBtn');
 
-        searchBtn.addEventListener('click', function() {
+        searchBtn.addEventListener('click', function () {
             // ทำการค้นหาและปิด modal
             moreFilterModal.classList.remove('active');
 
@@ -1006,7 +484,7 @@ $keyLabels = $activeConfig['labels'];
             addFilterTag();
         });
 
-        resetBtn.addEventListener('click', function() {
+        resetBtn.addEventListener('click', function () {
             // รีเซ็ตค่าใน input fields
             document.getElementById('searchTitle').value = '';
             document.getElementById('searchAuthor').value = '';
@@ -1017,7 +495,7 @@ $keyLabels = $activeConfig['labels'];
         // ลบ filter tag
         const removeBtns = document.querySelectorAll('.filter-tag .remove');
         removeBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 this.parentElement.remove();
             });
         });
@@ -1036,7 +514,7 @@ $keyLabels = $activeConfig['labels'];
 
             // เพิ่ม event listener สำหรับการลบ tag
             const removeBtn = newTag.querySelector('.remove');
-            removeBtn.addEventListener('click', function() {
+            removeBtn.addEventListener('click', function () {
                 newTag.remove();
             });
         }
@@ -1052,29 +530,5 @@ $keyLabels = $activeConfig['labels'];
         //         this.classList.add('active');
         //     });
         // });
-    });
-</script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const links = document.querySelectorAll(".inputFilter a");
-
-        links.forEach(link => {
-            link.addEventListener("click", function(e) {
-                e.preventDefault();
-
-                // ลบ active เดิม
-                links.forEach(l => l.classList.remove("active"));
-
-                // ใส่ active ใหม่
-                this.classList.add("active");
-
-                // รอ animation ก่อนเปลี่ยนหน้า
-                const href = this.getAttribute("href");
-                setTimeout(() => {
-                    window.location.href = href;
-                }, 300); // หน่วง 300ms เพื่อให้เห็น effect
-            });
-        });
     });
 </script> -->

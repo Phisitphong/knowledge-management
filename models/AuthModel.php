@@ -22,10 +22,16 @@ class LoginSystem
             if ($check_data->rowCount() > 0) {
                 if (password_verify($password, $user['password'])) {
                     if ((int)$user['urole'] === 1) {
-                        $_SESSION['adminLogin'] = $user['id'];
+                        $_SESSION['adminLogin'] = $user['user_id'];
                         $_SESSION['success'] = 'เรียบร้อย';
-                        header('Location: /dashboard');
-                        exit;
+                        
+                        $user = [
+                            'user_id' => $user['user_id'],
+                            'username' => $user['username'],
+                            'urole' => $user['urole']
+                        ];
+
+                        return $user;
                     } else {
                         $_SESSION['error'] = 'คุณไม่มีสิทธิ์เข้าถึงส่วนนี้';
                         header('Location: /login');

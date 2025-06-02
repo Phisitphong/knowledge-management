@@ -22,9 +22,6 @@ $routes = [
     '/manage-users' => ['AdminController', 'manageUsers'],
     '/manage-users/add' => ['AdminController', 'addUser'],
     '/logs-books' => ['AdminController', 'logsBooks'],
-    '/logs-books/create' => ['AdminController', 'logsBooks'],
-    '/logs-books/update' => ['AdminController', 'logsBooks'],
-    '/logs-books/delete' => ['AdminController', 'logsBooks'],
     '/logs-users' => ['AdminController', 'logsUsers'],
     // -------------------- Dynamic Routes --------------------
     '#^/book/(\d+)$#' => ['AdminController', 'index'],

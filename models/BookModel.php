@@ -29,10 +29,11 @@ class Book
     // ดึงข้อมูลหนังสือตาม ID
     public function getBookById($id)
     {
-        $query = "SELECT * FROM " . $this->table . " WHERE id = :id";
+        $query = "SELECT * FROM " . $this->table . " WHERE book_id = :id";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
+
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
@@ -99,7 +100,7 @@ class Book
         // ✅ รวมของเก่ากับของใหม่
         $finalFiles = [
             'book_img' => $uploadPaths['book_img'] ?? $oldFiles['img'],
-            'pdf'      => $uploadPaths['pdf']      ?? $oldFiles['pdfFile']
+            'pdf' => $uploadPaths['pdf'] ?? $oldFiles['pdfFile']
         ];
 
         return $this->editBook($BookID, $DataBook, $finalFiles);
@@ -281,7 +282,10 @@ class Book
         $stmt->bindValue(":fiscal_year", $dataBook['fiscal_year']);
         $stmt->bindValue(":department", $dataBook['department']);
 
-        return $stmt->execute();
+        if ($stmt->execute()) {
+            return $nextId;
+        }
+        return false;
     }
 
     // ฟังก์ชันหาค่า book_id ถัดไปแบบไม่ข้ามเลข
@@ -293,7 +297,7 @@ class Book
 
         $nextId = $startId;
         foreach ($ids as $id) {
-            if ((int)$id !== $nextId) {
+            if ((int) $id !== $nextId) {
                 break;
             }
             $nextId++;
@@ -389,32 +393,32 @@ class Book
 }
 
 
-    // อัปเดตข้อมูลหนังสือ
-    // public function updateBook($id, $dataBook)
-    // {
-    //     // if (!$this->validateData($data)) {
-    //     //     return false;
-    //     // }
+// อัปเดตข้อมูลหนังสือ
+// public function updateBook($id, $dataBook)
+// {
+//     // if (!$this->validateData($data)) {
+//     //     return false;
+//     // }
 
-    //     // $uploadPaths = $this->uploadFiles($files);
-    //     // if (!$uploadPaths) {
-    //     //     return false;
-    //     // }
+//     // $uploadPaths = $this->uploadFiles($files);
+//     // if (!$uploadPaths) {
+//     //     return false;
+//     // }
 
-    //     // if ($this->isDuplicateFile($uploadPaths['img'], $uploadPaths['pdf'])) {
-    //     //     $_SESSION['error'] = "ไฟล์ซ้ำกับข้อมูลในระบบ";
-    //     //     return false;
-    //     // }
+//     // if ($this->isDuplicateFile($uploadPaths['img'], $uploadPaths['pdf'])) {
+//     //     $_SESSION['error'] = "ไฟล์ซ้ำกับข้อมูลในระบบ";
+//     //     return false;
+//     // }
 
-    //     // return $this->updateBook($id, $data, $uploadPaths);
-    //     return $this->updateBook($id, $dataBook);
-    // }
+//     // return $this->updateBook($id, $data, $uploadPaths);
+//     return $this->updateBook($id, $dataBook);
+// }
 
-        // private function isDuplicateFile($imgName, $pdfName)
-    // {
-    //     $stmt = $this->conn->prepare("SELECT id FROM " . $this->table . " WHERE img = :img OR pdfFile = :pdfFile");
-    //     $stmt->bindParam(":img", $imgName);
-    //     $stmt->bindParam(":pdfFile", $pdfName);
-    //     $stmt->execute();
-    //     return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
-    // }
+// private function isDuplicateFile($imgName, $pdfName)
+// {
+//     $stmt = $this->conn->prepare("SELECT id FROM " . $this->table . " WHERE img = :img OR pdfFile = :pdfFile");
+//     $stmt->bindParam(":img", $imgName);
+//     $stmt->bindParam(":pdfFile", $pdfName);
+//     $stmt->execute();
+//     return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
+// }

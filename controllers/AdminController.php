@@ -67,12 +67,12 @@ class AdminController extends Controller
 
     public function logsBooks()
     {
-        $this->viewAdmin('logs/logs', ['pageTitle' => 'ประวัติหนังสือ']);
+        $this->viewAdmin('logs/logs_books', ['pageTitle' => 'ประวัติการจัดการหนังสือภายในระบบ']);
     }
 
     public function logsUsers()
     {
-        $this->viewAdmin('logs/logs', ['pageTitle' => 'ประวัติผู้ใช้']);
+        $this->viewAdmin('logs/logs', ['pageTitle' => 'ประวัติการจัดการบัญชีผู้ดูแล ภายในระบบ']);
     }
 
     public function logsUserDetails()

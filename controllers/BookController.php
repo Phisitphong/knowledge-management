@@ -67,11 +67,14 @@ class BookController
     {
         if ($this->validateData($dataBook, $files)) {
 
-            
-            $this->model->createBook($dataBook, $files);
+            $book_id = $this->model->createBook($dataBook, $files);
+
+            // ดึงข้อมูลเก่าก่อนการอัปเดต
+            $book_log = $this->model->getBookById($book_id);
+
 
             // บันทึกการเพิ่มข้อมูลลง BOOK LOG
-            $this->logController->logBookAction($dataBook, 'create', null); // บันทึกการแก้ไขข้อมูลลง BOOK LOG
+            $this->logController->logBookAction($book_id, 'create', null, $book_log); // บันทึกการแก้ไขข้อมูลลง BOOK LOG
             $_SESSION['successAlert'] = "เพิ่มข้อมูลสำเร็จ.";
             header('Location: /manage-books');
             exit();
@@ -83,18 +86,18 @@ class BookController
     }
 
     // ฟังก์ชันแก้ไขข้อมูลหนังสือ
-    public function updateBook($BookID, $DataBook, $files)
+    public function updateBook($book_id, $DataBook, $files)
     {
         try {
             if ($this->validateUpdateData($DataBook, $files)) {
 
                 // ดึงข้อมูลเก่าก่อนการอัปเดต
-                $oldData = $this->model->getBookById($BookID);
+                $book_log = $this->model->getBookById($book_id);
 
-                $this->model->updateBook($BookID, $DataBook, $files);
+                $this->model->updateBook($book_id, $DataBook, $files);
 
                 // บันทึกการแก้ไขข้อมูลลง BOOK LOG
-                $this->logController->logBookAction($DataBook, "update", $oldData);
+                $this->logController->logBookAction($book_id, 'update', $book_log, $DataBook); // บันทึกการแก้ไขข้อมูลลง BOOK LOG
 
                 $_SESSION['successAlert'] = "แก้ไขข้อมูลสำเร็จ.";
                 header('Location: /manage-books');

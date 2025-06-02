@@ -56,7 +56,7 @@ class UserModel
 
     public function getAdminById($admin)
     {
-        $query = "SELECT * FROM users WHERE id = ?";
+        $query = "SELECT * FROM users WHERE user_id = ?";
         $stmt = $this->db->prepare($query);
         $stmt->execute([$admin]);
 

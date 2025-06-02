@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/sidebar.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/dashboard.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/manages.css">
-    <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/manages-test.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/addBook.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/detailsUser.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/form__user.css">

@@ -39,30 +39,46 @@ class LogModel
         }
     }
 
-    // บันทึกประวัติการจัดการบัญชี
-    public function saveUserLog($user_id, $action, $oldData, $data)
+    public function saveUserLog($user_id, $action, $oldData, $data, $status = 'SUCCESS', $message = null)
     {
         try {
+            if (is_array($oldData)) {
+                unset($oldData['id'], $oldData['create_at'], $oldData['last_modified']);
+            } else {
+                $oldData = null;
+            }
+
             $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
-
             $old_log_content = json_encode($oldData, JSON_UNESCAPED_UNICODE);
-
 
             $ip_address = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
             $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'UNKNOWN';
 
-            $sql = "INSERT INTO users_logs (user_id, log_action, log_details, log_newdetails, ip_address, user_agent, log_date) 
-                    VALUES (:user_id, :log_action, :log_details, :log_newdetails,:ip_address, :user_agent, NOW())";
+            $sql = "INSERT INTO users_log
+        (user_id, log_action, log_status, log_message, log_details, log_newdetails, ip_address, user_agent, log_date) 
+        VALUES 
+        (:user_id, :log_action, :log_status, :log_message, :log_details, :log_newdetails, :ip_address, :user_agent, NOW())";
+
             $stmt = $this->db->prepare($sql);
 
             $stmt->bindParam(":user_id", $user_id);
             $stmt->bindParam(":log_action", $action);
+            $stmt->bindParam(":log_status", $status);
+            $stmt->bindParam(":log_message", $message);
             $stmt->bindParam(":log_details", $old_log_content);
             $stmt->bindParam(":log_newdetails", $log_content);
             $stmt->bindParam(":ip_address", $ip_address);
             $stmt->bindParam(":user_agent", $user_agent);
 
-            return $stmt->execute();
+
+            $stmt->execute();
+
+            $sqlUpdate = "UPDATE users SET last_modified = NOW() WHERE id = :user_id";
+            $stmtUpdate = $this->db->prepare($sqlUpdate);
+            $stmtUpdate->bindParam(":user_id", $user_id);
+
+            return $stmtUpdate->execute();
+
         } catch (PDOException $e) {
             error_log("Log Error: " . $e->getMessage());
             return false;
@@ -70,41 +86,25 @@ class LogModel
     }
 
     // บันทึกประวัติการจัดการหนังสือ
-    public function saveBookLog($data, $action)
+    public function saveBookLog($book_id, $action, $oldData, $data)
     {
         try {
-            $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
+            // ลบค่าที่ไม่จำเป็นออกจาก Log เช่น id, create_at, last_modified
+            unset($oldData['id'], $oldData['views'], $oldData['downloads']);
 
-            $sql = "INSERT INTO books_logs (log_action, log_bookname, log_details, log_date) 
-                    VALUES (:log_action, :log_bookname, :log_olddetails, NOW())";
-            $stmt = $this->db->prepare($sql);
-
-            $stmt->bindParam(":log_action", $action);
-            $stmt->bindParam(":log_bookname", $data['book_name']);
-            $stmt->bindParam(":log_olddetails", $log_content);
-
-            return $stmt->execute();
-        } catch (PDOException $e) {
-            error_log("Log Error: " . $e->getMessage());
-            return false;
-        }
-    }
-
-    // ฟังก์ชันบันทึก Log การจัดการหนังสือแบบอัพเดท
-    public function saveBookLogUpdate($data, $action, $oldData)
-    {
-        try {
             $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
             $old_log_content = json_encode($oldData, JSON_UNESCAPED_UNICODE);
+
 
             $sql = "INSERT INTO books_logs (log_action, log_bookname, log_details, log_newdetails, log_date) 
                     VALUES (:log_action, :log_bookname, :log_details, :log_newdetails, NOW())";
             $stmt = $this->db->prepare($sql);
 
-            $stmt->bindParam(":log_bookname", $data['book_name']);
             $stmt->bindParam(":log_action", $action);
+            $stmt->bindParam(":log_bookname", $book_id);
             $stmt->bindParam(":log_details", $old_log_content);
             $stmt->bindParam(":log_newdetails", $log_content);
+
 
             return $stmt->execute();
         } catch (PDOException $e) {
