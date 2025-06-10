@@ -1,5 +1,4 @@
 <?php
-require_once './models/LogsModel.php'; // เพิ่มการนำเข้าโมเดล LogModel
 
 class LogsController
 {

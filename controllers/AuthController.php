@@ -1,58 +1,52 @@
 <?php
-require './models/AuthModel.php';
-require './models/AuthLogModel.php';
 
 class AuthController
 {
-    private $authModel;
-    private $logModel;
+    private AuthService $authService;
 
-    public function __construct($db)
+    public function __construct(AuthService $authService)
     {
-        $this->authModel = new LoginSystem($db);
-        $this->logModel = new AuthLogModel($db);
+        $this->authService = $authService;
 
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-
     }
 
-    public function login()
+    // public function login()
+    // {
+    //     // หากเข้าสู่ระบบแล้ว ไม่ให้เข้าหน้า Login
+    //     if (!empty($_SESSION['user'])) {
+    //         header("Location: /dashboard");
+    //         exit;
+    //     }
+
+    //     loadView('', 'Auth/sign_in', ['pageTitle' => 'เข้าสู่ระบบ']);
+    // }
+
+    public function Login($username, $password)
     {
-        // หากเข้าสู่ระบบแล้ว ไม่ให้เข้าหน้า Login
-        if (!empty($_SESSION['user'])) {
-            header("Location: /dashboard");
-            exit;
-        }
+        // if (empty($username) || empty($password)) {
+        //     $_SESSION['error'] = 'กรุณากรอก <span id="B">USERNAME และ PASSWORD</span>';
 
-        loadView('', 'Auth/sign_in', ['pageTitle' => 'เข้าสู่ระบบ']);
-    }
+        //     $this->authService->Login($username, $password);
 
-    public function signIn($username, $password)
-    {
-        if (empty($username) || empty($password)) {
-            $_SESSION['error'] = 'กรุณากรอก <span id="B">USERNAME และ PASSWORD</span>';
-            $this->logModel->save(null, 'LOGIN_FAILED', 'EMPTY_FIELD');
-            header('Location: /login');
-            exit;
-        }
+        //     header('Location: /login');
+        //     exit;
+        // }
 
-        $user = $this->authModel->getUser($username, $password);
+        $user = $this->authService->Login($username, $password);
 
         if ($user) {
-            // บันทึกข้อมูลผู้ใช้เข้าสู่ session
-            $user['user_id'];
+            $_SESSION['adminLogin'] = $user['user_id'];
+            $_SESSION['success'] = 'เข้าสู่ระบบสำเร็จ';
 
-            $this->logModel->save($user['user_id'], 'LOGIN_SUCCESS', 'เข้าสู่ระบบสำเร็จ');
             header('Location: /dashboard');
+            exit;
         } else {
-            $_SESSION['error'] = 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
-            $this->logModel->save(null, 'LOGIN_FAILED', 'ข้อมูลไม่ถูกต้อง');
             header('Location: /login');
+            exit;
         }
-
-        exit;
     }
 
     public function logout()
@@ -61,7 +55,7 @@ class AuthController
         if (!empty($_SESSION['adminLogin'])) {
             // บันทึก log การออกจากระบบสำหรับผู้ดูแลระบบ
             $userId = $_SESSION['adminLogin'];
-            $this->logModel->save($userId, 'LOGOUT', 'ออกจากระบบ');
+            $this->authService->logout($userId);
         }
 
         // ล้าง session
@@ -73,8 +67,8 @@ class AuthController
     }
 
 
-    public function checkUser()
-    {
-        $this->authModel->checkLogin(); // คุณสามารถเพิ่ม log ได้ถ้าต้องการตรวจสอบ Session
-    }
+    // public function checkUser()
+    // {
+    //     $this->authService->checkLogin(); // คุณสามารถเพิ่ม log ได้ถ้าต้องการตรวจสอบ Session
+    // }
 }

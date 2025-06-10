@@ -93,6 +93,10 @@ $active_logUsers = strpos($request_uri, '/logs-users') === 0;
                     <i class="fa-solid fa-user"></i>
                     ประวัติการจัดการบัญชีผู้ใช้
                 </a>
+                <a class="group_li_01 <?= $active_logAuth ? 'active' : ''; ?>" href="<?= BASE_URL; ?>/logs-auth">
+                    <i class="fa-solid fa-shield-alt"></i>
+                    ประวัติการเข้าสู่ระบบ
+                </a>
             </li>
         <?php endif; ?>
     </ul>

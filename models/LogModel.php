@@ -2,35 +2,29 @@
 class LogModel
 {
     private $db;
+    private $tableUserLog = 'user_logs';
+    private $tableBookLog = 'book_logs';
+    private $tableAuthLog = 'auth_logs';
 
-    private $table = 'books_logs'; // ชื่อของตารางที่ใช้เก็บ Log ของการจัดการหนังสือ
-
-    public function __construct($database)
+    public function __construct($db)
     {
-        $this->db = $database;
+        $this->db = $db;
     }
 
     // บันทึกประวัติการเข้าสู่ระบบ
-    public function LoginLog($user_id, $action, $data)
+    public function saveAuthLog(array $data)
     {
         try {
-            // ลบค่าที่ไม่จำเป็นออกจาก Log เช่น password, create_at
-            unset($data['password'], $data['create_at']);
-
-            $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
-            $ip_address = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
-            $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'UNKNOWN';
-
-            $sql = "INSERT INTO users_logs (user_id, log_action, log_details, ip_address, user_agent, log_date) 
-                    VALUES (:user_id, :log_action, :log_details,:ip_address, :user_agent, NOW())";
+            $sql = "INSERT INTO auth_logs (user_id, log_action, log_status, log_message, ip_address, user_agent, log_date) 
+                    VALUES (:user_id, :log_action, :log_status, :log_message, :ip_address, :user_agent, NOW())";
             $stmt = $this->db->prepare($sql);
 
-            $stmt->bindParam(":user_id", $user_id);
-            $stmt->bindParam(":log_action", $action);
-            $stmt->bindParam(":log_details", $log_content);
-            // $stmt->bindParam(":logs_status", $logs_status);
-            $stmt->bindParam(":ip_address", $ip_address);
-            $stmt->bindParam(":user_agent", $user_agent);
+            $stmt->bindParam(":user_id", $data['user_id']);
+            $stmt->bindParam(":log_action", $data['action']);
+            $stmt->bindParam(":log_status", $data['status']);
+            $stmt->bindParam(":log_message", $data['message']);
+            $stmt->bindParam(":ip_address", $data['ip_address']);
+            $stmt->bindParam(":user_agent", $data['user_agent']);
 
             return $stmt->execute();
         } catch (PDOException $e) {
@@ -39,69 +33,83 @@ class LogModel
         }
     }
 
-    public function saveUserLog($user_id, $action, $oldData, $data, $status = 'SUCCESS', $message = null)
+    public function saveUserLog(array $data)
     {
         try {
+            $oldData = $data['old_data'] ?? null;
+            $newData = $data['new_data'] ?? null;
+
+            error_log("OLD DATA: " . print_r($oldData, true));
+            error_log("NEW DATA: " . print_r($newData, true));
+
             if (is_array($oldData)) {
                 unset($oldData['id'], $oldData['create_at'], $oldData['last_modified']);
             } else {
                 $oldData = null;
             }
 
-            $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
+            $log_content = json_encode($newData, JSON_UNESCAPED_UNICODE);
             $old_log_content = json_encode($oldData, JSON_UNESCAPED_UNICODE);
 
-            $ip_address = $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
-            $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'UNKNOWN';
+            if ($log_content === false) {
+                error_log("JSON encode (new) error: " . json_last_error_msg());
+            }
+            if ($old_log_content === false) {
+                error_log("JSON encode (old) error: " . json_last_error_msg());
+            }
 
-            $sql = "INSERT INTO users_log
-        (user_id, log_action, log_status, log_message, log_details, log_newdetails, ip_address, user_agent, log_date) 
+            $sql = "INSERT INTO users_logs
+        (user_id, action_by, log_action, log_status, log_message, log_details, log_newdetails, ip_address, user_agent, log_date) 
         VALUES 
-        (:user_id, :log_action, :log_status, :log_message, :log_details, :log_newdetails, :ip_address, :user_agent, NOW())";
+        (:user_id, :action_by, :log_action, :log_status, :log_message, :log_details, :log_newdetails, :ip_address, :user_agent, NOW())";
 
             $stmt = $this->db->prepare($sql);
 
-            $stmt->bindParam(":user_id", $user_id);
-            $stmt->bindParam(":log_action", $action);
-            $stmt->bindParam(":log_status", $status);
-            $stmt->bindParam(":log_message", $message);
+            $stmt->bindParam(":user_id", $data['user_id']);
+            $stmt->bindParam(":action_by", $data['action_by']);
+            $stmt->bindParam(":log_action", $data['action']);
+            $stmt->bindParam(":log_status", $data['status']);
+            $stmt->bindParam(":log_message", $data['message']);
             $stmt->bindParam(":log_details", $old_log_content);
             $stmt->bindParam(":log_newdetails", $log_content);
-            $stmt->bindParam(":ip_address", $ip_address);
-            $stmt->bindParam(":user_agent", $user_agent);
+            $stmt->bindParam(":ip_address", $data['ip_address']);
+            $stmt->bindParam(":user_agent", $data['user_agent']);
 
+            $success = $stmt->execute();
+            if (!$success) {
+                error_log("INSERT failed: " . implode(" | ", $stmt->errorInfo()));
+            }
 
-            $stmt->execute();
-
-            $sqlUpdate = "UPDATE users SET last_modified = NOW() WHERE id = :user_id";
-            $stmtUpdate = $this->db->prepare($sqlUpdate);
-            $stmtUpdate->bindParam(":user_id", $user_id);
+            // อัปเดตเวลาแก้ไข
+            $stmtUpdate = $this->db->prepare("UPDATE users SET last_modified = NOW() WHERE id = :user_id");
+            $stmtUpdate->bindParam(":user_id", $data['user_id']);
 
             return $stmtUpdate->execute();
 
         } catch (PDOException $e) {
-            error_log("Log Error: " . $e->getMessage());
+            error_log("Exception: " . $e->getMessage());
             return false;
         }
     }
 
     // บันทึกประวัติการจัดการหนังสือ
-    public function saveBookLog($book_id, $action, $oldData, $data)
+    public function saveBookLog(array $data)
     {
         try {
+
             // ลบค่าที่ไม่จำเป็นออกจาก Log เช่น id, create_at, last_modified
             unset($oldData['id'], $oldData['views'], $oldData['downloads']);
 
             $log_content = json_encode($data, JSON_UNESCAPED_UNICODE);
-            $old_log_content = json_encode($oldData, JSON_UNESCAPED_UNICODE);
+            $old_log_content = json_encode($$data, JSON_UNESCAPED_UNICODE);
 
 
             $sql = "INSERT INTO books_logs (log_action, log_bookname, log_details, log_newdetails, log_date) 
                     VALUES (:log_action, :log_bookname, :log_details, :log_newdetails, NOW())";
             $stmt = $this->db->prepare($sql);
 
-            $stmt->bindParam(":log_action", $action);
-            $stmt->bindParam(":log_bookname", $book_id);
+            $stmt->bindParam(":log_action", $data['action']);
+            $stmt->bindParam(":log_bookname", $data['book_name']);
             $stmt->bindParam(":log_details", $old_log_content);
             $stmt->bindParam(":log_newdetails", $log_content);
 
@@ -174,7 +182,7 @@ class LogModel
     public function getBooksLog_BySearchAndAction($search, $action)
     {
         try {
-            $query = "SELECT * FROM " . $this->table . " WHERE 1"; // เริ่มจาก 1 เพื่อความยืดหยุ่นในการต่อ AND
+            $query = "SELECT * FROM " . $this->tableBookLog . " WHERE 1"; // เริ่มจาก 1 เพื่อความยืดหยุ่นในการต่อ AND
 
             $params = [];
 

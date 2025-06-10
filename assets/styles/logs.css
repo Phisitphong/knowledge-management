@@ -363,9 +363,25 @@
   border-color: #3b82f6;
 }
 
-.log__container{
+.log__container {
   width: 100%;
-  background-color: var(--apple-blue);
+
+  .log__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.5em;
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #343a40;
+    }
+
+    .log__count{
+      font-size: 0.875rem;
+    }
+  }
 }
 
 .table__log {
@@ -392,6 +408,11 @@
   letter-spacing: 0.5px;
   color: #444;
   font-size: 0.95rem;
+}
+
+th.more{
+  width: 120px;
+  text-align: center;
 }
 
 tbody tr {
@@ -593,7 +614,8 @@ td {
 .toggle-log-btn {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   background: none;
   border: none;
   color: #0071e3;
@@ -662,7 +684,6 @@ td {
 
 .log-changes.hidden {
   visibility: collapse;
-  /* ซ่อนได้แบบไม่เว้นช่อง */
 }
 
 .log-details-inner {

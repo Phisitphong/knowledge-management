@@ -22,14 +22,23 @@ class HomeController
 
     public function signout()
     {
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/controllers/AuthController.php';
-
         $database = new Database();
         $db = $database->conn;
 
-        $authController = new AuthController($db);
+        // สร้าง Model และ Service
+        $authModel = new AuthModel($db);
+        $logModel = new LogModel($db);
+        $logService = new LogService($logModel);
+        $authService = new AuthService($authModel, $logService);
+
+        // สร้าง Controller
+        $authController = new AuthController($authService);
+
+        // เรียก logout
         $authController->logout();
     }
+
+
 
     // private function getUserByID($id)
     // {

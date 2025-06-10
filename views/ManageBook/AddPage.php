@@ -1,22 +1,19 @@
 <?php
 
-// require section
-require_once './assets/config/config.php';
-require_once './assets/config/database.php';
-require_once './assets/includes/convertToThaiDateTime.php';
-require_once './controllers/AuthController.php';
-require_once './controllers/UserController.php';
-require_once './controllers/BookController.php';
-
 $database = new Database();
 $db = $database->conn;
 
-$message = '';
-$userData = null; // ตัวแปรเก็บข้อมูลผู้ใช้ในกรณีแก้ไข
-
 $controller = new BookController($db);
 
+$bookData = null;
+
+if (!empty($id)) {
+    $bookData = $controller->getBookById($id);
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = $_POST['book_id'] ?? null;
+
     $dataBook = [
         'book_name' => $_POST['book_name'],
         'pages' => $_POST['pages'],
@@ -30,23 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'pdf' => $_FILES['pdf'] ?? null,
     ];
 
-    if (!empty($_POST['book_id'])) {
-        // อัปเดตข้อมูล
-        $book_id = $_POST['book_id'];
-        $controller->updateBook($book_id, $dataBook, $files);
+    if ($id) {
+        $controller->updateBook($id, $dataBook, $files);
     } else {
-        // เพิ่มข้อมูลใหม่
-        $controller->createBook($dataBook, $files);
+        // $controller->createBook($dataBook, $files);
     }
-}
-
-if (isset($id)) {
-
-    $book_id = $id; // สมมติว่า $id มาจาก URL หรือการส่งค่าจากฟอร์ม
-
-    var_dump($book_id);
-
-    $bookData = $controller->getBookById($book_id);
 }
 ?>
 
@@ -120,22 +105,21 @@ if (isset($id)) {
     <form action="<?php htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST" enctype="multipart/form-data"
         class="form">
         <?php if (isset($bookData)): ?>
-            <input type="hidden" name="book_id" value="<?php echo $bookData['book_id']; ?>"
+            <input type="hidden" name="book_id" value="<?php echo $bookData['book_id']; ?>">
         <?php endif; ?>
         <div class="form__body">
-            <!-- UPLOAD AREA -->
             <div class="upload__area">
                 <!-- IMAGE UPLOAD -->
                 <div class="upload__image">
                     <div class="preview__image" id="bookThumbnailPreview" onclick="triggerBookImageInput()">
-                        <?php if (!empty($bookData['img'])): ?>
+                        <?php if (isset($bookData) && !empty($bookData['img'])): ?>
                             <img src="<?= BASE_URL; ?>/assets/uploads/thumbnail/<?= $bookData['img']; ?>" id="bookThumbnail"
-                                class="preview-img" style="display: block;">
+                                class="preview-img">
                         <?php else: ?>
-                            <i class="fa-solid fa-file-pdf pdf-icon" id="bookPdfIcon"></i>
-                            <img id="bookThumbnail" class="preview-img" style="display: none;">
                             <p class="upload-text" id="bookFileName">อัปโหลดไฟล์รูปภาพหนังสือ</p>
                             <p class="upload-note" id="uploadNote">รองรับไฟล์ JPG, PNG ขนาดไม่เกิน 2MB</p>
+                            <i class="fa-solid fa-file-pdf pdf-icon" id="bookPdfIcon"></i>
+                            <img id="bookThumbnail" class="preview-img" style="display: none;">
                         <?php endif; ?>
                     </div>
                     <input type="file" id="bookImgInput" name="book_img" accept="image/jpeg, image/png" hidden
@@ -150,16 +134,14 @@ if (isset($id)) {
 
             <!-- Book Details -->
             <div class="form__input__area">
-                <!-- <div class="form__group">
-                    <label for="book_name" class="bold">ชื่อหนังสือ</label>
-                    <input class="input__name" type="text" id="book_name" name="book_name" value="<?php echo isset($bookData['book_name']) ? htmlspecialchars($bookData['book_name']) : ''; ?>" required placeholder="กรอกชื่อหนังสือ">
-                </div> -->
                 <div class="form__group">
                     <label for="book_name" class="bold">ชื่อหนังสือ</label>
-                    <textarea class="input__name" id="book_name" name="book_name" rows="2" placeholder="กรอกชื่อหนังสือ"
-                        required><?php echo isset($bookData['book_name']) ? htmlspecialchars($bookData['book_name']) : ''; ?></textarea>
+                    <textarea class="input__name" id="book_name" name="book_name" placeholder="กรอกชื่อหนังสือ"
+                        required>
+                    <?php echo isset($bookData['book_name']) ? htmlspecialchars($bookData['book_name']) : ''; ?>
+                </textarea>
                 </div>
-                <div class="form__group__column">
+                <div class=" form__group__column">
                     <div class="form__group">
                         <label for="pages" class="bold">จำนวนหน้า</label>
                         <input type="number" id="pages" name="pages"
@@ -225,7 +207,7 @@ if (isset($id)) {
         </div>
     </form>
 
-    <div class="container1" style="display: none;">
+    <!-- <div class="container1" style="display: none;">
         <label for="pdf-upload">อัปโหลดไฟล์ PDF</label>
         <input type="file" id="pdf-upload" accept="application/pdf" required>
 
@@ -236,10 +218,10 @@ if (isset($id)) {
             <p>Preview หน้าแรกของ PDF:</p>
             <canvas id="pdf-canvas"></canvas>
         </div>
-    </div>
+    </div> -->
 
     <!-- PDF.js library -->
-    <script type="module">
+    <!-- <script type="module">
         import * as pdfjsLib from '/assets/javascript/pdf.mjs';
 
         // ต้องใช้ absolute หรือ relative path ที่ถูกต้อง
@@ -281,7 +263,7 @@ if (isset($id)) {
             e.preventDefault();
             alert('บันทึกข้อมูลเรียบร้อย (ตัวอย่าง)');
         });
-    </script>
+    </script> -->
 </section>
 
 <script>

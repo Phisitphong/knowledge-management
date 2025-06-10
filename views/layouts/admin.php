@@ -26,91 +26,37 @@
 <body>
 
     <?php
-
     require_once $_SERVER['DOCUMENT_ROOT'] . '/autoload.php';
     require_once $_SERVER['DOCUMENT_ROOT'] . '/assets/includes/convertToThaiDateTime.php';
 
-    // Create a new UserController
+    // สร้าง PDO
     $database = new Database();
     $db = $database->conn;
 
-    $controller = new AuthController($db);
-    $controller->checkUser();
+    // ✅ สร้าง Model, Service ตามลำดับ
+    $userModel = new UserModel($db);
+    $logModel = new LogModel($db);
+    $logService = new LogService($logModel);
+    $userService = new UserService($userModel, $logService);
+    $userController = new UserController($userService);
 
-    $fetchUser = new UserController($db);
-    $user = $fetchUser->getAllUsers();
+    // ✅ ใช้งาน UserController ได้เลย
+    $user = $userController->getAllUsers();
 
     if (isset($_SESSION['adminLogin'])) {
         $admin = $_SESSION['adminLogin'];
-        $fetchAdmin = new UserController($db);
-        $adminData = $fetchAdmin->getAdminById($admin);
+        $adminData = $userController->getAdminById($admin);
 
         if ($adminData['urole'] != '1') {
             $_SESSION['error'] = 'คุณไม่มีสิทธิ์ในการเข้าถึงหน้านี้!';
             header('Location: ' . BASE_URL . '/dashboard');
             exit;
-        }
-
-        if ($adminData['urole'] == '1') {
-            $fetchAdmin = new UserController($db);
-            $adminData = $fetchAdmin->getAdminById($admin);
         }
     } else {
         $_SESSION['error'] = 'กรุณาเข้าสู่ระบบ!';
         header('Location: /login');
         exit;
     }
-    ?>
-
-    <?php
-
-    ob_start();
-
-    require_once './assets/config/config.php';
-    require_once './assets/config/database.php';
-    require_once './assets/includes/convertToThaiDateTime.php';
-    require_once './controllers/AuthController.php';
-    require_once './controllers/UserController.php';
-    require_once './controllers/BookController.php';
-    require_once './controllers/LogsController.php';
-
-    // Create a new UserController
-    $database = new Database();
-    $db = $database->conn;
-
-    $controller = new AuthController($db);
-    $controller->checkUser();
-
-    $fetchUser = new UserController($db);
-    $user = $fetchUser->getAllUsers();
-
-    if (isset($_SESSION['adminLogin'])) {
-        $admin = $_SESSION['adminLogin'];
-        $fetchAdmin = new UserController($db);
-        $adminData = $fetchAdmin->getAdminById($admin);
-
-        if ($adminData['urole'] != '1') {
-            $_SESSION['error'] = 'คุณไม่มีสิทธิ์ในการเข้าถึงหน้านี้!';
-            header('Location: ' . BASE_URL . '/dashboard');
-            exit;
-        }
-
-        if ($adminData['urole'] == '1') {
-            $fetchAdmin = new UserController($db);
-            $adminData = $fetchAdmin->getAdminById($admin);
-        }
-    } else {
-        $_SESSION['error'] = 'กรุณาเข้าสู่ระบบ!';
-        header('Location: ' . BASE_URL . '/login');
-        exit;
-    }
-
-    $fetchBook = new BookController($db);
-    $book = $fetchBook->getAllBooks();
-
-    // $fetchBook = new AdminController($db);
-    // $book = $fetchBook->getAllBook();
-
     ?>
 
     <?php include __DIR__ . '/../layouts/header.php'; ?>

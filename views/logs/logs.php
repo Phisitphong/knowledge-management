@@ -78,7 +78,7 @@ $keyLabels = $activeConfig['labels'];
 ?>
 
 <!-- ค้นหาและฟิลเตอร์ -->
-<!-- <div class="SearchFilter" method="GET" action="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
+<div class="SearchFilter" method="GET" action="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
     <div class="inputSearchFilter">
         <?php
         $search = "";
@@ -157,7 +157,7 @@ $keyLabels = $activeConfig['labels'];
             </div>
         </div>
     </div>
-</div> -->
+</div>
 
 <!-- แสดงตัวกรองที่เลือก -->
 <!-- <div class="active-filters">
@@ -170,11 +170,6 @@ $keyLabels = $activeConfig['labels'];
     </div> -->
 
 <div class="log__container">
-    <!-- <div class="log-header">
-        <h1 class="log-title">Admin Account Management Log</h1>
-        <p class="log-subtitle">ประวัติการจัดการบัญชีผู้ใช้โดยผู้ดูแลระบบ</p>
-    </div>
-
     <div class="filters">
         <div class="filter-group">
             <label class="filter-label">การดำเนินการ:</label>
@@ -196,33 +191,27 @@ $keyLabels = $activeConfig['labels'];
         </div>
 
         <div class="filter-group">
-            <label class="filter-label">วันที่:</label>
-            <input type="date" class="filter-input" id="dateFilter">
-        </div>
-
-        <div class="filter-group">
             <label class="filter-label">ค้นหา:</label>
             <input type="text" class="filter-input" placeholder="ชื่อผู้ดูแล หรือ อีเมล" id="searchFilter">
         </div>
-    </div> -->
+    </div>
 
     <?php if (!empty($displayLog)): ?>
         <div class="log__header">
-            <h2><?= $headerTable; ?></h2>
-            <p class="log-count"><strong><?= count($displayLog); ?></strong> รายการ</p>
+            <h2><span class="bold"><?= $headerTable; ?></span></h2>
+            <p class="log__count"><span class="bold"><?= count($displayLog); ?></span> รายการ</p>
         </div>
     <?php endif; ?>
-
     <div class="table__log">
         <table class="table">
             <thead class="table__log__header">
-                <tr class="table__log__header">
+                <tr>
                     <th class="bold">วันที่/เวลา</th>
                     <th class="bold">ผู้ดูแลระบบ</th>
                     <th class="bold">การดำเนินการ</th>
                     <th class="bold">เป้าหมาย</th>
                     <th class="bold">สถานะ</th>
-                    <th class="bold"></th>
+                    <th class="bold more"></th>
                 </tr>
             </thead>
             <tbody>
@@ -239,9 +228,7 @@ $keyLabels = $activeConfig['labels'];
                                 <span class="log-time"><?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?></span>
                             </td>
                             <td>
-                                <?= htmlspecialchars($newData['title'] ?? $oldData['title'] ?? '') ?>
-                                <?= htmlspecialchars($newData['firstname'] ?? $oldData['firstname'] ?? '') ?>
-                                <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
+                                <?= htmlspecialchars($log['action_by']); ?>
                             </td>
                             <td>
                                 <?= match (strtoupper($log['log_action'])) {
@@ -258,21 +245,20 @@ $keyLabels = $activeConfig['labels'];
                                 <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
                             </td>
                             <td>
-                                <?= strtoupper($log['log_details']) === 'SUCCESS' ?
-                                    '<span class="status-success">สำเร็จ</span>' :
-                                    '<span class="status-failed">ล้มเหลว</span>'; ?>
+                                <?= strtoupper($log['log_status']) === 'SUCCESS' ?
+                                    '<span class="status status-success">สำเร็จ</span>' :
+                                    '<span class="status status-failed">ล้มเหลว</span>'; ?>
                             </td>
                             <td>
                                 <?php if ($hasChanges): ?>
-                                    <button class="toggle-log-btn" onclick="toggleLogChanges('<?= $uniqueId ?>')">
+                                    <span class="toggle-log-btn" onclick="toggleLogChanges('<?= $uniqueId ?>')">
                                         <i class="fas fa-chevron-down toggle-icon" id="icon-<?= $uniqueId ?>"></i>
                                         <span>รายละเอียด</span>
-                                    </button>
+                                    </span>
                                 <?php else: ?>
                                     <span class="no-details">-</span>
                                 <?php endif; ?>
                             </td>
-                            <!-- <td><?= htmlspecialchars($log['log_ip'] ?? '') ?></td> -->
                         </tr>
 
                         <?php if ($hasChanges): ?>
@@ -281,7 +267,7 @@ $keyLabels = $activeConfig['labels'];
                                     <div class="log-details-inner" id="inner-<?= $uniqueId ?>">
                                         <div class="log-details-content">
                                             <div class="details-header">
-                                                <h4><?= $headerChange ?? 'รายละเอียดการเปลี่ยนแปลง'; ?></h4>
+                                                <h4 class="bold"><?= $headerChange; ?></h4>
                                             </div>
                                             <div class="changes-list">
                                                 <?php
@@ -419,7 +405,7 @@ $keyLabels = $activeConfig['labels'];
 
         const row = document.getElementById('details-' + uniqueId);
         const inner = document.getElementById('inner-' + uniqueId);
-        const button = document.querySelector(`button[onclick="toggleLogChanges('${uniqueId}')"]`);
+        const button = document.querySelector(`span[onclick="toggleLogChanges('${uniqueId}')"]`);
         const icon = document.getElementById('icon-' + uniqueId);
         const text = button.querySelector('span');
 

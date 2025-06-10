@@ -1,6 +1,6 @@
 <?php
 
-class LoginSystem
+class AuthModel
 {
     private $conn;
     private $table = 'users';
@@ -21,10 +21,10 @@ class LoginSystem
 
             if ($check_data->rowCount() > 0) {
                 if (password_verify($password, $user['password'])) {
-                    if ((int)$user['urole'] === 1) {
+                    if (((int) $user['urole'] === 1) && (int) $user['status'] === 2) {
                         $_SESSION['adminLogin'] = $user['user_id'];
                         $_SESSION['success'] = 'เรียบร้อย';
-                        
+
                         $user = [
                             'user_id' => $user['user_id'],
                             'username' => $user['username'],
@@ -39,13 +39,13 @@ class LoginSystem
                     }
                 } else {
                     $_SESSION['error'] = 'รหัสผ่านผิด';
-                    header('Location: /login');
-                    exit;
+
+                    return null;
                 }
             } else {
                 $_SESSION['error'] = 'ไม่มีข้อมูลในระบบ';
-                header('Location: /login');
-                exit;
+
+                return null;
             }
         } catch (PDOException $e) {
             echo $e->getMessage();

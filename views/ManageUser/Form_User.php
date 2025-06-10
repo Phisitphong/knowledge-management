@@ -29,11 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'status' => "1"
     ];
 
+    $action_by = $adminData['title'] . $adminData['firstname'] . ' ' . $adminData['lastname'];
+
     // ตรวจสอบว่ามีการส่ง user_id มาหรือไม่
     if (isset($_POST['user_id'])) {
         // กรณีแก้ไขข้อมูล
         $dataID = $_POST['user_id'];
-        $controller->updateUser($dataID, $data);
+        $controller->updateUser($dataID, $data, $action_by);
     } else {
         // กรณีเพิ่มข้อมูลใหม่
         $controller->createUser($data);
@@ -109,7 +111,7 @@ if (isset($id)) {
             $i = 0;
             foreach ($breadcrumbPaths as $url => $title):
                 $i++;
-            ?>
+                ?>
                 <span class="breadcumb-separator">/</span>
                 <?php if ($i === $total): ?>
                     <!-- ตัวสุดท้ายทำตัวหนา -->
@@ -127,7 +129,7 @@ if (isset($id)) {
     <!-- แบบฟอร์มผู้ใช้พร้อม Header และ CSS ใหม่ -->
     <form action="<?php htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST" class="form__user">
         <?php if (isset($userData['user_id'])): ?>
-            <input type="hidden" name="user_id" value="<?= htmlspecialchars($userData['user_id']); ?>">
+            <input type="text" name="user_id" value="<?= htmlspecialchars($userData['user_id']); ?>">
         <?php endif; ?>
         <!-- ส่วนข้อมูลเข้าสู่ระบบ -->
         <div class="form-header">
@@ -156,27 +158,39 @@ if (isset($id)) {
                         <option value="" disabled <?= empty($userData['title']) ? 'selected' : '' ?>>กรุณาเลือก</option>
 
                         <optgroup label="จ่า">
-                            <option value="จ.ต." <?= ($userData['title'] ?? '') === 'จ.ต.' ? 'selected' : '' ?>>จ่าตรี</option>
-                            <option value="จ.ท." <?= ($userData['title'] ?? '') === 'จ.ท.' ? 'selected' : '' ?>>จ่าโท</option>
-                            <option value="จ.อ." <?= ($userData['title'] ?? '') === 'จ.อ.' ? 'selected' : '' ?>>จ่าเอก</option>
+                            <option value="จ.ต." <?= ($userData['title'] ?? '') === 'จ.ต.' ? 'selected' : '' ?>>จ่าตรี
+                            </option>
+                            <option value="จ.ท." <?= ($userData['title'] ?? '') === 'จ.ท.' ? 'selected' : '' ?>>จ่าโท
+                            </option>
+                            <option value="จ.อ." <?= ($userData['title'] ?? '') === 'จ.อ.' ? 'selected' : '' ?>>จ่าเอก
+                            </option>
                         </optgroup>
 
                         <optgroup label="พันจ่า">
-                            <option value="พ.จ.ต." <?= ($userData['title'] ?? '') === 'พ.จ.ต.' ? 'selected' : '' ?>>พันจ่าตรี</option>
-                            <option value="พ.จ.ท." <?= ($userData['title'] ?? '') === 'พ.จ.ท.' ? 'selected' : '' ?>>พันจ่าโท</option>
-                            <option value="พ.จ.อ." <?= ($userData['title'] ?? '') === 'พ.จ.อ.' ? 'selected' : '' ?>>พันจ่าเอก</option>
+                            <option value="พ.จ.ต." <?= ($userData['title'] ?? '') === 'พ.จ.ต.' ? 'selected' : '' ?>>
+                                พันจ่าตรี</option>
+                            <option value="พ.จ.ท." <?= ($userData['title'] ?? '') === 'พ.จ.ท.' ? 'selected' : '' ?>>
+                                พันจ่าโท</option>
+                            <option value="พ.จ.อ." <?= ($userData['title'] ?? '') === 'พ.จ.อ.' ? 'selected' : '' ?>>
+                                พันจ่าเอก</option>
                         </optgroup>
 
                         <optgroup label="เรือ">
-                            <option value="ร.ต." <?= ($userData['title'] ?? '') === 'ร.ต.' ? 'selected' : '' ?>>เรือตรี</option>
-                            <option value="ร.ท." <?= ($userData['title'] ?? '') === 'ร.ท.' ? 'selected' : '' ?>>เรือโท</option>
-                            <option value="ร.อ." <?= ($userData['title'] ?? '') === 'ร.อ.' ? 'selected' : '' ?>>เรือเอก</option>
+                            <option value="ร.ต." <?= ($userData['title'] ?? '') === 'ร.ต.' ? 'selected' : '' ?>>เรือตรี
+                            </option>
+                            <option value="ร.ท." <?= ($userData['title'] ?? '') === 'ร.ท.' ? 'selected' : '' ?>>เรือโท
+                            </option>
+                            <option value="ร.อ." <?= ($userData['title'] ?? '') === 'ร.อ.' ? 'selected' : '' ?>>เรือเอก
+                            </option>
                         </optgroup>
 
                         <optgroup label="นาวา">
-                            <option value="น.ต." <?= ($userData['title'] ?? '') === 'น.ต.' ? 'selected' : '' ?>>นาวาตรี</option>
-                            <option value="น.ท." <?= ($userData['title'] ?? '') === 'น.ท.' ? 'selected' : '' ?>>นาวาโท</option>
-                            <option value="น.อ." <?= ($userData['title'] ?? '') === 'น.อ.' ? 'selected' : '' ?>>นาวาเอก</option>
+                            <option value="น.ต." <?= ($userData['title'] ?? '') === 'น.ต.' ? 'selected' : '' ?>>นาวาตรี
+                            </option>
+                            <option value="น.ท." <?= ($userData['title'] ?? '') === 'น.ท.' ? 'selected' : '' ?>>นาวาโท
+                            </option>
+                            <option value="น.อ." <?= ($userData['title'] ?? '') === 'น.อ.' ? 'selected' : '' ?>>นาวาเอก
+                            </option>
                         </optgroup>
                     </select>
                 </div>
@@ -216,7 +230,8 @@ if (isset($id)) {
 
         <div class="form-actions">
             <button type="button" class="btn btn-secondary">ยกเลิก</button>
-            <button type="submit" class="btn btn-primary"><?= isset($userData) ? 'บันทึกการแก้ไข' : 'บันทึก'; ?></button>
+            <button type="submit"
+                class="btn btn-primary"><?= isset($userData) ? 'บันทึกการแก้ไข' : 'บันทึก'; ?></button>
         </div>
     </form>
 </div>
