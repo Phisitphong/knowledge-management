@@ -1,18 +1,20 @@
 <header class="header" id="mainHeader">
     <nav class="header_nav">
-        <a class="logo" href="https://www.admin.navy.mi.th/new_2023/main/index.php">
-            <img src="<?= BASE_URL; ?>/assets/icons/sarabun-navy.png" alt="Logo">
+        <div class="logo">
+            <a href="https://www.admin.navy.mi.th/new_2023/main/index.php">
+                <img src="<?= BASE_URL; ?>/assets/icons/sarabun-navy.png" alt="Logo">
+            </a>
             <div class="header_navbanner_name_00">
-                <p class="header_navbanner_name-1 bold">คลังความรู้ กรมสารบรรณทหารเรือ</p>
+                <a href="<?= BASE_URL ?>" class="header_navbanner_name-1 bold">คลังความรู้ กรมสารบรรณทหารเรือ</a>
                 <p class="header_navbanner_name-2">กองทัพเรือ</p>
             </div>
-        </a>
+        </div>
         <button class="hamburger" aria-label="เปิดเมนู">
             <span class="bar"></span>
             <span class="bar"></span>
             <span class="bar"></span>
         </button>
-        <?php if (isset($_SESSION['adminLogin'])) : ?>
+        <?php if (isset($_SESSION['adminLogin'])): ?>
             <!-- User Dropdown -->
             <div class="user_dropdown">
                 <div class="userInfo" onclick="toggleDropdown()">
@@ -22,7 +24,7 @@
                     </span>
                     <i class="fa-solid fa-chevron-down dropdown-icon"></i>
                 </div>
-                <div class="dropdownMenu" id="dropdownMenu">
+                <div class="dropdownMenu hidden" id="dropdownMenu">
                     <a href="#" class="dropdownItem">
                         <i class="fa-solid fa-user"></i>
                         ข้อมูลส่วนตัว
@@ -33,30 +35,12 @@
                     </a>
                 </div>
             </div>
-
-            <!-- JavaScript สำหรับ Dropdown -->
-            <script>
-                function toggleDropdown() {
-                    var dropdown = document.getElementById("dropdownMenu");
-                    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
-                }
-
-                // ซ่อน Dropdown เมื่อคลิกข้างนอก
-                document.addEventListener("click", function(event) {
-                    var dropdown = document.getElementById("dropdownMenu");
-                    var userInfo = document.querySelector(".userInfo");
-
-                    if (!userInfo.contains(event.target)) {
-                        dropdown.style.display = "none";
-                    }
-                });
-            </script>
         <?php endif; ?>
     </nav>
 </header>
 
 <!-- โมดัลออกจากระบบ -->
-<div class="logoutMODAL" id="logoutModal">
+<div class="logoutMODAL hidden" id="logoutModal">
     <div class="logoutMODAL_content">
         <div class="logoutMODAL_popup">
             <div class="logoutMODAL_sec01">
@@ -72,7 +56,24 @@
 </div>
 
 <!-- สคริปต์สำหรับการเปิด/ปิดเมนูและโมดัล รวมถึงปุ่มกลับขึ้นบน -->
+<!-- JavaScript สำหรับ Dropdown -->
 <script>
+    // User Dropdown
+    const userInfo = document.querySelector('.userInfo');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+
+    if (userInfo && dropdownMenu) {
+        userInfo.addEventListener('click', () => {
+            dropdownMenu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!userInfo.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.classList.add('hidden');
+            }
+        });
+    }
+
     // เปิด/ปิดเมนูแบบแฮมเบอร์เกอร์
     const hamburger = document.querySelector('.hamburger');
     const mymenu = document.getElementById('mymenu');
@@ -83,27 +84,46 @@
     });
 
     // เปิดโมดัลออกจากระบบ
-    const signOutBtn = document.querySelector('.sign-out');
-    const logoutModal = document.getElementById('logoutModal');
-    const cancelBtn = document.querySelector('.cancel_del');
 
-    if (signOutBtn) {
-        signOutBtn.addEventListener('click', () => {
-            logoutModal.style.display = 'flex';
+    // if (signOutBtn) {
+    //     signOutBtn.addEventListener('click', () => {
+    //         logoutModal.style.display = 'flex';
+    //     });
+    // }
+
+    // // ปิดโมดัล
+    // cancelBtn.addEventListener('click', () => {
+    //     logoutModal.style.display = 'none';
+    // });
+
+    // // ปิดโมดัลเมื่อคลิกนอกเนื้อหา
+    // window.addEventListener('click', (e) => {
+    //     if (e.target == logoutModal) {
+    //         logoutModal.style.display = 'none';
+    //     }
+    // });
+
+    // Logout Modal
+    const logoutModal = document.getElementById('logoutModal');
+    const logoutBtn = document.querySelector('.sign-out');
+    const cancelLogoutBtn = document.querySelector('.cancel_del');
+
+    if (logoutBtn && logoutModal && cancelLogoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            logoutModal.classList.remove('hidden');
+        });
+
+        cancelLogoutBtn.addEventListener('click', () => {
+            logoutModal.classList.add('hidden');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === logoutModal) {
+                logoutModal.classList.add('hidden');
+            }
         });
     }
 
-    // ปิดโมดัล
-    cancelBtn.addEventListener('click', () => {
-        logoutModal.style.display = 'none';
-    });
-
-    // ปิดโมดัลเมื่อคลิกนอกเนื้อหา
-    window.addEventListener('click', (e) => {
-        if (e.target == logoutModal) {
-            logoutModal.style.display = 'none';
-        }
-    });
 
     // การเพิ่มแอนิเมชันสำหรับการเลื่อนหน้าจอ
     let lastScrollTop = 0;
@@ -136,4 +156,12 @@
 
         lastScrollTop = scrollTop <= 0 ? 0 : scrollTop; // สำหรับ Mobile หรือ scrollTop < 0
     }
+
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            dropdownMenu.classList.add('hidden');
+            logoutModal.classList.add('hidden');
+        }
+    });
 </script>

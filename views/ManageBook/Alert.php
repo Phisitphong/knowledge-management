@@ -1,15 +1,15 @@
-<?php if (isset($_SESSION['successAlert'])): ?>
-<div class="popup-alert success">
-    <span><?php echo $_SESSION['successAlert']; ?></span>
-    <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
-    <?php unset($_SESSION['successAlert']); ?>
-</div>
-<?php endif; ?>
-
-<?php if (isset($_SESSION['errorAlert'])): ?>
-    <div class="popup-alert error">
-        <span><?php echo $_SESSION['errorAlert']; ?></span>
+<!-- Alert -->
+<?php if (Flash::has('success')): ?>
+    <div class="popup-alert success">
+        <i class="fa-regular fa-circle-check"></i>
+        <span><?= Flash::get('success') ?></span>
         <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
-        <?php unset($_SESSION['errorAlert']); ?>
+    </div>
+<?php endif; ?>
+<?php if (Flash::has('error')): ?>
+    <div class="popup-alert error">
+        <i class="fa-regular fa-circle-xmark"></i>
+        <span><?= Flash::get('error') ?></span>
+        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
     </div>
 <?php endif; ?>

@@ -4,17 +4,60 @@ class UserModel
 {
     private $db;
 
+    private $table = 'users'; // กำหนดชื่อตารางที่ใช้
+
     public function __construct($db)
     {
         $this->db = $db;
     }
 
+    // ฟังก์ชันดึงข้อมูลหนังสือแบบแบ่งหน้า
+    public function getPaginatedUsers($limit, $offset, $search = null)
+    {
+        $query = "SELECT * FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        if ($search) {
+            $query .= " AND firstname LIKE :search";
+            $params[':search'] = '%' . $search . '%';
+        }
+
+        $query .= " ORDER BY last_modified DESC LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->db->prepare($query);
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+        $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // นับจำนวนหนังสือทั้งหมด (ใช้กับการแบ่งหน้า)
+    public function countUsers($search = null)
+    {
+        $query = "SELECT COUNT(*) as total FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        $stmt = $this->db->prepare($query);
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? (int) $result['total'] : 0;
+    }
+
     // เพิ่มข้อมูลผู้ใช้ใหม่
     public function createUser($data)
     {
-        $user_id = rand(10000, 99999); // สร้าง user_id ด้วย uniqid() และตัดให้เหลือ 5 ตัว
+        $user_id = $this->getNextAvailableUserId(); // แก้จาก rand() เป็นฟังก์ชันที่คำนวณ id ที่ว่าง
+
         $query = "INSERT INTO users (user_id, username, password, title, firstname, lastname, urole, status) 
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->db->prepare($query);
 
         $stmt->execute([
@@ -28,10 +71,28 @@ class UserModel
             $data['status']
         ]);
 
-        // คืนค่า user_id ที่สร้างขึ้น
         return $user_id;
     }
 
+    // ฟังก์ชันหาค่า user_id ถัดไปแบบไม่ข้ามเลข
+    private function getNextAvailableUserId()
+    {
+        $startId = 10001;
+
+        // ดึง user_id ทั้งหมดที่มีอยู่ในระบบ (เรียงจากน้อยไปมาก)
+        $stmt = $this->db->query("SELECT user_id FROM {$this->table} ORDER BY user_id ASC");
+        $ids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        $nextId = $startId;
+        foreach ($ids as $id) {
+            if ((int) $id !== $nextId) {
+                break; // เจอช่องว่าง -> ใช้อันนี้เลย
+            }
+            $nextId++;
+        }
+
+        return $nextId;
+    }
 
     // ดึงข้อมูลผู้ใช้ทั้งหมด
     public function getAllUsers()
@@ -52,6 +113,27 @@ class UserModel
         $stmt->execute([$id]);
 
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getAuthLogsByUserId($userId)
+    {
+        $stmt = $this->db->prepare("SELECT 'auth' AS log_type, * FROM auth_logs WHERE user_id = :id");
+        $stmt->execute([':id' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getBookLogsByUserId($userId)
+    {
+        $stmt = $this->db->prepare("SELECT 'book' AS log_type, * FROM book_logs WHERE user_id = :id");
+        $stmt->execute([':id' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getUserLogsByUserId($userId)
+    {
+        $stmt = $this->db->prepare("SELECT 'user' AS log_type, * FROM user_logs WHERE user_id = :id");
+        $stmt->execute([':id' => $userId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getAdminById($admin)
@@ -106,41 +188,9 @@ class UserModel
     // ลบผู้ใช้ตาม ID
     public function deleteUser($id)
     {
-        $query = "DELETE FROM users WHERE id = ?";
+        $query = "DELETE FROM users WHERE user_id = ?";
         $stmt = $this->db->prepare($query);
 
         return $stmt->execute([$id]);
-    }
-
-    // บันทึกประวัติการจัดการบัญชี
-    public function saveUserLog($data)
-    {
-        $log_Content = json_encode([
-            'user_id' => $data['user_id'],
-            'title' => $data['title'],
-            'firstname' => $data['firstname'],
-            'lastname' => $data['lastname'],
-            'urole' => $data['urole'],
-            'status' => $data['status'],
-        ], JSON_UNESCAPED_UNICODE);
-
-        $created_at = date("Y-m-d H:i:s"); // กำหนดค่าเวลาปัจจุบัน
-
-        $sql = $this->db->prepare("INSERT INTO logs_management_users (logs_content, created_at) VALUES (:logs_content, :created_at)");
-        $sql->bindParam(":logs_content", $log_Content);
-        $sql->bindParam(":created_at", $created_at);
-
-        return $sql->execute(); // ทำการ execute และ return ผลลัพธ์
-    }
-
-    // ดึงประวัติการจัดการบัญชี
-    public function getLogsUsers()
-    {
-        $query = "SELECT * FROM logs_management_users ORDER BY created_at DESC";
-        $stmt = $this->db->prepare($query);
-        $stmt->execute();
-        $result = $stmt->fetchAll();
-
-        return $result;
     }
 }

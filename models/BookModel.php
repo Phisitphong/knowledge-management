@@ -1,10 +1,10 @@
 <?php
-class Book
+class BookModel
 {
     private $conn;
     private $table = 'books';
 
-    public function __construct($db)
+    public function __construct(PDO $db)
     {
         $this->conn = $db;
     }
@@ -68,6 +68,75 @@ class Book
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // ฟังก์ชันดึงข้อมูลหนังสือแบบแบ่งหน้า
+    public function getPaginatedBooks($limit, $offset, $search = null, $category = null, $department = null, $fiscal_year = null)
+    {
+        $query = "SELECT * FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        if ($search) {
+            $query .= " AND book_name LIKE :search";
+            $params[':search'] = '%' . $search . '%';
+        }
+        if ($category) {
+            $query .= " AND category = :category";
+            $params[':category'] = $category;
+        }
+        if ($department) {
+            $query .= " AND department = :department";
+            $params[':department'] = $department;
+        }
+        if ($fiscal_year) {
+            $query .= " AND fiscal_year = :fiscal_year";
+            $params[':fiscal_year'] = $fiscal_year;
+        }
+
+        $query .= " ORDER BY published DESC LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->conn->prepare($query);
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+        $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // นับจำนวนหนังสือทั้งหมด (ใช้กับการแบ่งหน้า)
+    public function countBooks($search = null, $category = null, $department = null, $fiscal_year = null)
+    {
+        $query = "SELECT COUNT(*) as total FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        if ($search) {
+            $query .= " AND book_name LIKE :search";
+            $params[':search'] = '%' . $search . '%';
+        }
+        if ($category) {
+            $query .= " AND category = :category";
+            $params[':category'] = $category;
+        }
+        if ($department) {
+            $query .= " AND department = :department";
+            $params[':department'] = $department;
+        }
+        if ($fiscal_year) {
+            $query .= " AND fiscal_year = :fiscal_year";
+            $params[':fiscal_year'] = $fiscal_year;
+        }
+
+        $stmt = $this->conn->prepare($query);
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? (int) $result['total'] : 0;
+    }
+
     // เพิ่มข้อมูล
     public function createBook($dataBook, $files)
     {
@@ -125,7 +194,7 @@ class Book
             $query .= ", pdfFile = :pdfFile";
         }
 
-        $query .= " WHERE id = :id";
+        $query .= " WHERE book_id = :id";
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindValue(":category", $dataBook['category']);
@@ -323,7 +392,7 @@ class Book
             $this->conn->beginTransaction();
 
             // ค้นหาข้อมูลหนังสือ
-            $stmt = $this->conn->prepare("SELECT img, pdfFile FROM " . $this->table . " WHERE id = :id");
+            $stmt = $this->conn->prepare("SELECT img, pdfFile FROM " . $this->table . " WHERE book_id = :id");
             $stmt->bindParam(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -346,7 +415,7 @@ class Book
 
             // หากไฟล์ถูกลบสำเร็จหรือไม่มีไฟล์อยู่แล้ว ดำเนินการลบข้อมูลจากฐานข้อมูล
             if ($imgDeleted && $pdfDeleted) {
-                $stmt = $this->conn->prepare("DELETE FROM " . $this->table . " WHERE id = :id");
+                $stmt = $this->conn->prepare("DELETE FROM " . $this->table . " WHERE book_id = :id");
                 $stmt->bindParam(':id', $id, PDO::PARAM_INT);
                 if ($stmt->execute()) {
                     $this->conn->commit();

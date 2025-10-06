@@ -26,10 +26,4 @@
             echo "ไม่พบ layout หรือ view: $layout/$view";
         }
     }
-
-    public function renderPartial($viewPath, $data = [])
-    {
-        extract($data);
-        require __DIR__ . '/../views/' . $viewPath . '.php';
-    }
 }

@@ -1,16 +1,21 @@
 <?php
-require_once './models/BookModel.php';
-require_once './controllers/LogsController.php'; // เพิ่มการนำเข้า LogsController
+require_once './core/Flash.php';
 
 class BookController
 {
-    private $model;
-    private $logController;
 
-    public function __construct($db)
+    private BookService $bookService;
+
+    public function __construct(BookService $bookService)
     {
-        $this->model = new Book($db);
-        $this->logController = new LogsController($db); // สร้างอินสแตนซ์ของ LogsController
+        $this->bookService = $bookService;
+    }
+
+    private function redirectWithFlash($url, $type, $message)
+    {
+        Flash::set($type, $message);
+        header("Location: $url");
+        exit;
     }
 
     public function handleAction($params)
@@ -22,7 +27,7 @@ class BookController
     // ฟังก์ชันดึงข้อมูลหนังสือทั้งหมด
     public function getAllBooks()
     {
-        $book = $this->model->getBooks(); // ใช้ getBooks() จาก Model
+        $book = $this->bookService->getAllBooks(); // ใช้ getBooks() จาก Model
         return $book; // ใช้ getBooks() จาก Model
     }
 
@@ -30,104 +35,47 @@ class BookController
     public function getBookById($id)
     {
         if (is_numeric($id)) {
-            return $this->model->getBookById($id);
+            return $this->bookService->getBookById($id);
         }
         return null; // หาก ID ไม่ถูกต้อง
     }
 
-    // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหา
-    public function getBooksBySearch($search)
-    {
-        return $this->model->getBooksBySearch($search);
-    }
-
-    // ฟังก์ชันดึงข้อมูลหนังสือจากหมวดหมู่
-    public function getBooksByCategory($category)
-    {
-        return $this->model->getBooksByCategory($category);
-    }
+    // ฟังก์ชันดึงข้อมูลหนังสือตาม ID
+    // public function getBookById($id)
+    // {
+    //     if (is_numeric($id)) {
+    //         return $this->bookService->getBookById($id);
+    //     }
+    //     return null; // หาก ID ไม่ถูกต้อง
+    // }
 
     // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
-    public function getBooksBySearchNCategories($category = null, $search = null)
+    public function getPaginatedBooks($page = 1, $search = null, $category = null, $department = null, $fiscal_year = null)
     {
-        if ($category && $search) {
-            return $this->model->getBooksBySearchNCategories($category, $search);
-        } elseif ($category) {
-            return $this->model->getBooksByCategory($category);
-        } elseif ($search) {
-            return $this->model->getBooksBySearch($search);
-        } else {
-            return $this->model->getBooks();
-        }
+        return $this->bookService->getPaginatedBooks($page, $search, $category, $department, $fiscal_year);
     }
 
-
-    // ฟังก์ชันเพิ่มหนังสือใหม่
     public function createBook($dataBook, $files)
     {
-        if ($this->validateData($dataBook, $files)) {
-
-            $book_id = $this->model->createBook($dataBook, $files);
-
-            // ดึงข้อมูลเก่าก่อนการอัปเดต
-            $book_log = $this->model->getBookById($book_id);
-
-
-            // บันทึกการเพิ่มข้อมูลลง BOOK LOG
-            $this->logController->logBookAction($book_id, 'create', null, $book_log); // บันทึกการแก้ไขข้อมูลลง BOOK LOG
-            $_SESSION['successAlert'] = "เพิ่มข้อมูลสำเร็จ.";
-            header('Location: /manage-books');
-            exit();
-        }
-        // ตั้งค่า session error และเปลี่ยนเส้นทางเมื่อข้อมูลไม่ถูกต้อง
-        $_SESSION['errorAlert'] = "ข้อมูลผิดพลาด.";
-        header('Location: /manage-books');
-        exit();
+        $result = $this->bookService->createBook($dataBook, $files);
+        $type = $result['success'] ? 'success' : 'error';
+        $this->redirectWithFlash('/manage-books/add', $type, $result['message']);
     }
 
-    // ฟังก์ชันแก้ไขข้อมูลหนังสือ
-    public function updateBook($book_id, $DataBook, $files)
+    public function updateBook($book_id, $dataBook, $files)
     {
-        try {
-            if ($this->validateUpdateData($DataBook, $files)) {
-
-                // ดึงข้อมูลเก่าก่อนการอัปเดต
-                $book_log = $this->model->getBookById($book_id);
-
-                $this->model->updateBook($book_id, $DataBook, $files);
-
-                // บันทึกการแก้ไขข้อมูลลง BOOK LOG
-                $this->logController->logBookAction($book_id, 'update', $book_log, $DataBook); // บันทึกการแก้ไขข้อมูลลง BOOK LOG
-
-                $_SESSION['successAlert'] = "แก้ไขข้อมูลสำเร็จ.";
-                header('Location: /manage-books');
-                exit();
-            }
-        } catch (Exception $e) {
-            $_SESSION['errorAlert'] = "เกิดข้อผิดพลาดในการอัปเดตข้อมูล: " . $e->getMessage();
-            header('Location: /manage-books');
-            exit();
-        }
+        $result = $this->bookService->updateBook($book_id, $dataBook, $files);
+        $type = $result['success'] ? 'success' : 'error';
+        $this->redirectWithFlash('/manage-books', $type, $result['message']);
     }
 
-
-
-    // ฟังก์ชันลบข้อมูลหนังสือ
     public function deleteBook($id)
     {
-        if (is_numeric($id)) {
-            if ($this->model->deleteBook($id)) {
-                $_SESSION['success'] = "ลบข้อมูลสำเร็จ";
-            } else {
-                $_SESSION['error'] = "เกิดข้อผิดพลาดในการลบ";
-            }
-        } else {
-            $_SESSION['error'] = "ไม่พบข้อมูล";
-        }
-
-        header('Location: /dashboard/manage');
-        exit();
+        $result = $this->bookService->deleteBook($id);
+        $type = $result['success'] ? 'success' : 'error';
+        $this->redirectWithFlash('/manage-books', $type, $result['message']);
     }
+
 
     // ฟังก์ชันตรวจสอบข้อมูลก่อนเพิ่ม
     private function validateData($dataBook, $files)
@@ -138,84 +86,62 @@ class BookController
             $dataBook['pages'],
             $dataBook['category'],
             $dataBook['department'],
-            $files['book_img'],
-            $files['pdf']
+            $files['book_img']['name'],
+            $files['pdf']['name']
         ) &&
             !empty($dataBook['book_name']) &&
             !empty($dataBook['fiscal_year']) &&
             !empty($dataBook['pages']) &&
             !empty($dataBook['category']) &&
             !empty($dataBook['department']) &&
-            !empty($files['book_img']) &&
-            !empty($files['pdf']);
+            !empty($files['book_img']['name']) &&
+            !empty($files['pdf']['name']);
     }
 
 
-    // ฟังก์ชันตรวจสอบข้อมูลก่อนแก้ไข
-    private function validateUpdateData($dataBook, $files)
-    {
-        return isset(
-            $dataBook['book_name'],
-            $dataBook['fiscal_year'],
-            $dataBook['pages'],
-            $dataBook['category'],
-            $dataBook['department'],
-            $files['book_img'],
-            $files['pdf']
+    // // ฟังก์ชันเพิ่มจำนวนผู้เข้าชม
+    // public function addCount($bookID)
+    // {
+    //     return $this->model->updateStats($bookID);
+    // }
 
-        ) &&
-            !empty($dataBook['book_name']) &&
-            !empty($dataBook['fiscal_year']) &&
-            !empty($dataBook['pages']) &&
-            !empty($dataBook['category']) &&
-            !empty($dataBook['department']) &&
-            !empty($files['book_img']) &&
-            !empty($files['pdf']);
-    }
+    // // ฟังก์ชันเพิ่มจำนวนยอดการดาวน์โหลด
+    // public function addDownload($file_id)
+    // {
+    //     return $this->model->updateDownloads($file_id);
+    // }
 
-    // ฟังก์ชันเพิ่มจำนวนผู้เข้าชม
-    public function addCount($bookID)
-    {
-        return $this->model->updateStats($bookID);
-    }
+    // public function downloadPDF($file_id)
+    // {
+    //     // แปลง $file_id เป็นชื่อไฟล์จริงจาก Database (ถ้ามี)
+    //     $file_name = $file_id; // ชื่อไฟล์ที่ถูกต้อง
 
-    // ฟังก์ชันเพิ่มจำนวนยอดการดาวน์โหลด
-    public function addDownload($file_id)
-    {
-        return $this->model->updateDownloads($file_id);
-    }
+    //     // แก้ไขเส้นทางให้ถูกต้อง
+    //     $base_dir = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/";
 
-    public function downloadPDF($file_id)
-    {
-        // แปลง $file_id เป็นชื่อไฟล์จริงจาก Database (ถ้ามี)
-        $file_name = $file_id; // ชื่อไฟล์ที่ถูกต้อง
+    //     // กำหนดเส้นทางไฟล์
+    //     $file_path = $base_dir . $file_name;
 
-        // แก้ไขเส้นทางให้ถูกต้อง
-        $base_dir = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/";
+    //     // ตรวจสอบว่าไฟล์มีอยู่จริงหรือไม่
+    //     if (!file_exists($file_path)) {
+    //         echo "ไม่พบไฟล์: " . $file_path;  // พิมพ์เส้นทางที่ตรวจสอบเพื่อดูว่าเส้นทางถูกต้อง
+    //         exit;
+    //     }
 
-        // กำหนดเส้นทางไฟล์
-        $file_path = $base_dir . $file_name;
+    //     // เพิ่มจำนวนดาวน์โหลด
+    //     $this->addDownload($file_id);
 
-        // ตรวจสอบว่าไฟล์มีอยู่จริงหรือไม่
-        if (!file_exists($file_path)) {
-            echo "ไม่พบไฟล์: " . $file_path;  // พิมพ์เส้นทางที่ตรวจสอบเพื่อดูว่าเส้นทางถูกต้อง
-            exit;
-        }
+    //     // อ่านไฟล์และแสดงให้ผู้ใช้
+    //     header("Content-Type: application/pdf");
+    //     header("Content-Disposition: attachment; filename=\"" . basename($file_name) . "\"");
+    //     header("X-Content-Type-Options: nosniff");
+    //     header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
+    //     header("Pragma: no-cache");
+    //     header("Expires: 0");
+    //     header("Connection: close");
+    //     header("Accept-Ranges: none");
 
-        // เพิ่มจำนวนดาวน์โหลด
-        $this->addDownload($file_id);
-
-        // อ่านไฟล์และแสดงให้ผู้ใช้
-        header("Content-Type: application/pdf");
-        header("Content-Disposition: attachment; filename=\"" . basename($file_name) . "\"");
-        header("X-Content-Type-Options: nosniff");
-        header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
-        header("Pragma: no-cache");
-        header("Expires: 0");
-        header("Connection: close");
-        header("Accept-Ranges: none");
-
-        readfile($file_path);
-        exit;
-    }
+    //     readfile($file_path);
+    //     exit;
+    // }
 }

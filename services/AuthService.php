@@ -10,45 +10,99 @@ class AuthService
         $this->logService = $logService;
     }
 
-    public function Login(string $username, string $password): ?array
+    public function isAdmin(): bool
     {
-        // if (empty($username) || empty($password)) {
-        //     $this->logService->logAuthAction([
-        //         'action' => 'login_attempt',
-        //         'username' => $username,
-        //         'status' => 'FAILED',
-        //         'message' => 'Username or password is empty',
-        //     ]);
-        //     return null;
-        // } else {
-        //     $this->logService->logAuthAction([
-        //         'action' => 'LOGIN_FAILED',
-        //         'username' => $username,
-        //         'status' => 'FAIL',
-        //         'message' => 'Attempting to log in',
-        //     ]);
-        // }
+        return isset($_SESSION['urole']) && $_SESSION['urole'] == 1;
+    }
 
-        $user = $this->authModel->getUser($username, $password);
-
-        if ($user) {
+    public function login(string $username, string $password): array
+    {
+        // 1. ตรวจสอบช่องว่าง
+        if (empty($username) || empty($password)) {
             $this->logService->logAuthAction([
-                'user_id' => $user['user_id'],
-                'action' => 'login_success',
-                'status' => 'SUCCESS',
-                'message' => 'User logged in successfully',
-            ]);
-            return $user;
-        } else {
-            $this->logService->logAuthAction([
-                'user_id' => $user['user_id'] ?? null,
+                'user_id' => null,
                 'action' => 'login_failed',
                 'status' => 'FAILED',
-                'message' => 'Incorrect username or password',
+                'message' => 'ข้อมูลไม่ครบถ้วน',
+                'username' => $username,
+                'error_type' => 'empty_fields'
             ]);
-            return null;
+            return ['success' => false, 'message' => 'กรุณากรอกข้อมูลให้ครบถ้วน'];
         }
+
+        // 2. ดึง user จาก DB
+        $user = $this->authModel->getUserByUsername($username);
+        if (!$user) {
+            $this->logService->logAuthAction([
+                'user_id' => null,
+                'action' => 'login_failed',
+                'status' => 'FAILED',
+                'message' => 'ไม่พบชื่อผู้ใช้ในระบบ',
+                'username' => $username,
+                'error_type' => 'user_not_found'
+            ]);
+            return ['success' => false, 'message' => 'ไม่พบชื่อผู้ใช้ในระบบ'];
+        }
+
+        // 3. ตรวจสอบ password
+        if (!password_verify($password, $user['password'])) {
+            $this->logService->logAuthAction([
+                'user_id' => $user['user_id'],
+                'action' => 'login_failed',
+                'status' => 'FAILED',
+                'message' => 'รหัสผ่านไม่ถูกต้อง',
+                'username' => $username,
+                'error_type' => 'invalid_password'
+            ]);
+            return ['success' => false, 'message' => 'รหัสผ่านไม่ถูกต้อง'];
+        }
+
+        // 4. ตรวจสอบ status
+        if ((int) $user['status'] !== 1) { // 1=active
+            $this->logService->logAuthAction([
+                'user_id' => $user['user_id'],
+                'action' => 'login_failed',
+                'status' => 'FAILED',
+                'message' => 'บัญชีถูกระงับ',
+                'username' => $username,
+                'error_type' => 'account_suspended'
+            ]);
+            return ['success' => false, 'message' => 'บัญชีของคุณถูกระงับ'];
+        }
+
+        // // 5. ตรวจสอบ role
+        // if ((int) $user['urole'] === 1) { // 1=admin, 2=user
+        //     $this->logService->logAuthAction([
+        //         'user_id' => $user['user_id'],
+        //         'action' => 'login_failed',
+        //         'status' => 'FAILED',
+        //         'message' => 'ไม่มีสิทธิ์เข้าถึง',
+        //         'username' => $username,
+        //         'error_type' => 'insufficient_privileges'
+        //     ]);
+        //     return ['success' => false, 'message' => 'คุณไม่มีสิทธิ์เข้าถึงส่วนนี้'];
+        // }
+
+        // 6. สำเร็จ
+        $this->logService->logAuthAction([
+            'user_id' => $user['user_id'],
+            'action' => 'login_success',
+            'status' => 'SUCCESS',
+            'message' => 'เข้าสู่ระบบสำเร็จ',
+            'username' => $username
+        ]);
+
+        return [
+            'success' => true,
+            'user' => [
+                'user_id' => $user['user_id'],
+                'username' => $user['username'],
+                'urole' => (int) $user['urole'],
+                'status' => (int) $user['status']
+            ]
+        ];
     }
+
 
     public function logout($userId)
     {
@@ -59,7 +113,7 @@ class AuthService
                 'user_id' => $userId,
                 'action' => 'logout',
                 'status' => 'SUCCESS',
-                'message' => 'User logged out',
+                'message' => 'ออกจากระบบสำเร็จ',
             ]);
             session_unset();
             session_destroy();

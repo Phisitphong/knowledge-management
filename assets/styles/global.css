@@ -1,31 +1,32 @@
 /* โหลดฟอนต์อย่างมีประสิทธิภาพ */
 @font-face {
+  font-family: "Sarabun";
   src: url("../fonts/Sarabun-Regular.ttf");
-  font-family: Sarabun;
+  font-weight: 400;
 }
+
 @font-face {
+  font-family: "Sarabun";
   src: url("../fonts/Sarabun-Bold.ttf");
-  font-family: Sarabun-bold;
+  font-weight: 700;
 }
 
-/* ใช้ CSS Variables */
 :root {
-  --primary-font: "Sarabun", sans-serif;
-  --secondary-font: "Sarabun-bold", sans-serif;
+  --font-family-base: "Sarabun", sans-serif;
 }
 
-/* รีเซ็ตค่าพื้นฐาน */
+/* รีเซ็ต */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: var(--primary-font);
+  font-family: var(--font-family-base);
   text-decoration: none;
 }
 
-/* คลาสสำหรับตัวหนา */
+/* ตัวหนา */
 .bold {
-  font-family: var(--secondary-font);
+  font-weight: 700;
 }
 
 /* Container */
@@ -35,64 +36,13 @@
   margin: 2.5rem auto;
   min-height: 100vh;
   max-width: 1300px;
+
+  .main-content {
+    flex: 1;
+  }
 }
 
 /* background-color: #2c3e50; */
-
-/* Content */
-.content {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-/* ตกแต่งช่องค้นหา */
-.search-bar {
-  display: flex;
-  justify-content: space-between;
-  border-radius: 8px;
-}
-
-.input_search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0rem 1rem;
-  border: 1px solid #d1d9e0;
-  border-radius: 10px;
-  width: 40rem;
-
-  &:focus-within {
-    border-color: #007bff; /* เปลี่ยนสีขอบของ input_search เมื่อ input ถูก focus */
-  }
-
-  input {
-    padding: 0.7rem 1rem;
-    width: 100%;
-    height: 100%;
-    outline: none;
-    font-size: 0.8rem;
-    border: none;
-  }
-}
-
-.input_search button {
-  cursor: pointer;
-  color: #59636e;
-  background-color: transparent;
-  border: none;
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-
-  &:hover {
-    background-color: #f2f3f4; /* สีปุ่มเมื่อ hover */
-  }
-}
-
-/* ตกแต่งไอคอน */
-.search-bar button i {
-  font-size: 16px;
-}
 
 /* ตกแต่งส่วนแสดงวันที่และเวลา */
 .content_area_nav {
@@ -113,7 +63,6 @@
 
 /* สไตล์หลักสำหรับคอนเทนเนอร์หนังสือทั้งหมด  */
 .book__container {
-  background-color: #003f8f;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   grid-template-rows: auto;
@@ -187,11 +136,10 @@
 
 /* สไตล์สำหรับข้อความชื่อหนังสือ */
 .book-title .bold {
-  font-weight: 500;
   color: #000000;
   white-space: nowrap;
   display: inline-block;
-  padding-right: 30px; /* เพิ่มช่องว่างด้านขวา */
+  padding-right: 30px;
 }
 
 /* คลาสสำหรับเลื่อนข้อความ - จะถูกเพิ่มโดย JavaScript */
@@ -200,194 +148,6 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-
-/* คียเฟรมสำหรับการเลื่อนข้อความ */
-@keyframes scrollText {
-  0%,
-  10% {
-    transform: translateX(0);
-  }
-  90%,
-  100% {
-    transform: translateX(var(--scroll-distance));
-  }
-}
-
-/* Responsive */
-@media (max-width: 1300px) {
-  .container {
-    max-width: 1300px;
-    margin: 0 auto;
-  }
-}
-
-@media (max-width: 768px) {
-  .container {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-  }
-
-  .content_all_book {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-
-  .book-content .image img {
-    height: 200px;
-  }
-}
-
-@media (max-width: 480px) {
-  .search-section {
-    gap: 10px;
-  }
-
-  .btn-section {
-    flex-direction: column;
-  }
-
-  .btn {
-    font-size: 0.8rem;
-  }
-
-  .modal-info .header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .modal-close {
-    align-self: flex-end;
-  }
-
-  /* ปรับขนาดของชื่อหนังสือให้เหมาะสมกับหน้าจอเล็ก */
-  .book-title {
-    font-size: 0.9rem;
-  }
-}
-
-.manageHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-
-  .button_add {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 5px;
-    background-color: #005df1;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
-
-    &:hover {
-      background-color: #003f8f;
-    }
-  }
-}
-
-.breadcumb {
-  display: flex;
-  align-items: center;
-
-  .breadcumb-arrow {
-    font-size: 0.875em;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0 0.5rem;
-    color: #999;
-  }
-}
-
-.breadcumb-link {
-  color: #333;
-  text-decoration: none;
-  font-family: Sarabun-bold;
-}
-
-.breadcumb-separator {
-  font-size: 0.875em;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 0.5rem;
-  color: #999;
-}
-
-.breadcumb-text {
-  color: #666;
-}
-
-.CategoriesNSearch {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  .categories {
-    display: flex;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-
-    .categories-link {
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-      font-size: 0.875rem;
-      padding: 0.6em 0.8em;
-      text-decoration: none;
-      color: #333;
-      transition: background-color 0.3s, color 0.3s;
-
-      &:hover,
-      &.active {
-        background-color: #f0f0f0;
-        color: #000;
-      }
-    }
-  }
-
-  .inputSearch {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0rem 1rem;
-    border: 1px solid #d1d9e0;
-    border-radius: 10px;
-
-    &:focus-within {
-      border-color: #007bff; /* เปลี่ยนสีขอบของ input_search เมื่อ input ถูก focus */
-    }
-
-    input {
-      padding: 0.7rem 1rem;
-      height: 100%;
-      outline: none;
-      font-size: 0.8rem;
-      border: none;
-    }
-  }
-
-  .inputSearch button {
-    cursor: pointer;
-    color: #59636e;
-    background-color: transparent;
-    border: none;
-    border-radius: 0.5rem;
-    padding: 0.5rem;
-
-    &:hover {
-      background-color: #f2f3f4; /* สีปุ่มเมื่อ hover */
-    }
-  }
-}
-
 /* ----------------------- BOOK Not FOUND ---------------------- */
 .book__notfound {
   width: 100%;
@@ -396,6 +156,7 @@
   align-items: center;
   flex-direction: column;
   margin-top: 2rem;
+  padding: 2em 0;
   font-size: 1.2rem;
   color: #666;
 
@@ -409,4 +170,57 @@
     font-size: 1rem;
     color: #4a5568;
   }
+}
+
+/* Container */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ปุ่มหลักทั้งหมด (ลิงก์หรือปุ่ม) */
+.pagination a,
+.pagination-btn {
+  display: inline-block;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.2s ease-in-out;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  cursor: pointer;
+}
+
+/* Hover */
+.pagination a:hover,
+.pagination-btn:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+/* Active */
+.pagination a.active,
+.pagination-btn.active {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+/* Disabled */
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ข้อมูลเสริม (เช่น "Page 1 of 10") */
+.pagination-info {
+  margin-left: 10px;
+  font-size: 14px;
+  color: #6b7280;
 }

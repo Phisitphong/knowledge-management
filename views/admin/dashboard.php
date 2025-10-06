@@ -1,9 +1,3 @@
-<?php
-
-$fetchBook = new BookController($db);
-$book = $fetchBook->getAllBooks();
-
-?>
 <div class="wrapper">
     <!-- Content Section -->
     <section class="crud-section">

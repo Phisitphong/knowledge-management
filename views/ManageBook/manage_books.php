@@ -1,12 +1,10 @@
 <?php
 
-$controller = new BookController($db);
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['id'])) {
+    if (isset($_POST['book_id'])) {
         // กรณีแก้ไขข้อมูล
-        $id = $_POST['id'];
-        $controller->deleteBook($id);
+        $id = $_POST['book_id'];
+        $bookController->deleteBook($id);
     } else {
         echo 'ไม่มีข้อมูล';
     }
@@ -31,58 +29,39 @@ if ($_SERVER['REQUEST_METHOD'] === "GET" && isset($_GET['searchForm'])) {
 }
 
 // ดึงข้อมูลหนังสือโดยใช้ทั้งประเภทและการค้นหา
-$book = $controller->getBooksBySearchNCategories($category, $search);
+$data = $bookController->getPaginatedBooks($page, $search, $category);
+$books = $data['books'];
+// กำหนดหัวข้อของตาราง
+$headerTable = 'รายการหนังสือทั้งหมด';
+
 ?>
+
+<!-- Alert -->
+<?php require_once './core/Flash.php'; ?>
+
+<!-- Alert -->
+<?php if (Flash::has('success')): ?>
+    <div class="popup-alert success">
+        <i class="fa-regular fa-circle-check"></i>
+        <span><?= Flash::get('success') ?></span>
+        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+    </div>
+<?php endif; ?>
+<?php if (Flash::has('error')): ?>
+    <div class="popup-alert error">
+        <i class="fa-regular fa-circle-xmark"></i>
+        <span><?= Flash::get('error') ?></span>
+        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+    </div>
+<?php endif; ?>
+
 <!-- Main Content -->
 <section class="manageSection">
     <!-- HEADER SECTON -->
     <div class="manageHeader">
-        <?php $currentUrl = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        $breadcrumbs = [
-            '/manage-books' => 'จัดการหนังสือภายในระบบ',
-            '/manage-books/add' => 'เพิ่มหนังสือภายในระบบ',
-            '/manage-users' => 'รายการสมาชิก',
-            '/manage-users/add' => 'เพิ่มสมาชิก',
-            '/logs-users' => 'ประวัติการใช้งาน',
-            '/logs-books' => 'ประวัติการใช้งานหนังสือ',
-        ];
-
-        $parts = explode('/', trim($currentUrl, '/'));
-        $path = '';
-        $breadcrumbList = [];
-
-        foreach ($parts as $part) {
-            $path .= '/' . $part;
-            if (isset($breadcrumbs[$path])) {
-                $breadcrumbList[] = [
-                    'url' => $path,
-                    'label' => $breadcrumbs[$path]
-                ];
-            }
-        }
+        <?php
+        include_once $_SERVER['DOCUMENT_ROOT'] . '/views/components/Breadcrumb.php';
         ?>
-
-        <div class="breadcumb">
-            <a href="javascript:history.back()" class="breadcumb-arrow">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-
-            <a href="<?= BASE_URL; ?>/dashboard" class="breadcumb-separator">
-                <i class="fas fa-home"></i> <span class="text-muted">หน้าหลัก</span>
-            </a>
-
-            <?php foreach ($breadcrumbList as $index => $item): ?>
-                <span class="breadcumb-separator">/</span>
-                <?php if ($index === count($breadcrumbList) - 1): ?>
-                    <span class="bold"><?= htmlspecialchars($item['label']); ?></span>
-                <?php else: ?>
-                    <a href="<?= BASE_URL . $item['url']; ?>" class="breadcumb-link">
-                        <?= htmlspecialchars($item['label']); ?>
-                    </a>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
-
         <a href="<?= BASE_URL; ?>/manage-books/add" class="button_add">
             <p class="bold">เพิ่มหนังสือ</p>
         </a>
@@ -126,137 +105,25 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
         </div>
     </div>
 
-    <!-- ALERT SECTION -->
-    <?php if (isset($_SESSION['successAlert']) || isset($_SESSION['errorAlert'])): ?>
-        <div class="alert-container">
-            <?php if (isset($_SESSION['successAlert'])): ?>
-                <div class="alert success">
-                    <p><?= $_SESSION['successAlert']; ?></p>
-                    <button class="alert-close" onclick="closeAlert(this)">&times;</button>
-                </div>
-                <?php unset($_SESSION['successAlert']); ?>
-            <?php endif; ?>
-
-            <?php if (isset($_SESSION['errorAlert'])): ?>
-                <div class="alert error">
-                    <p><?= $_SESSION['errorAlert']; ?></p>
-                    <button class="alert-close" onclick="closeAlert(this)">&times;</button>
-                </div>
-                <?php unset($_SESSION['errorAlert']); ?>
-            <?php endif; ?>
-        </div>
-    <?php endif; ?>
-    <!-- END ALERT SECTION -->
-
-    <style>
-        /* Alert Container (Center Top) */
-        .alert-container {
-            position: fixed;
-            top: 10%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            z-index: 1000;
-        }
-
-        /* Alert Box */
-        .alert {
-            position: relative;
-            padding: 15px 20px;
-            border-radius: 8px;
-            font-size: 14px;
-            min-width: 280px;
-            max-width: 400px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            opacity: 0;
-            /* 🟢 เริ่มต้นซ่อน */
-            transform: translateY(-10px);
-            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
-        }
-
-        /* Success Alert */
-        .alert.success {
-            background: #eafaf1;
-            color: #2d8659;
-            border-left: 4px solid #2d8659;
-        }
-
-        /* Error Alert */
-        .alert.error {
-            background: #fdecea;
-            color: #d9534f;
-            border-left: 4px solid #d9534f;
-        }
-
-        /* Close Button */
-        .alert-close {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            background: none;
-            border: none;
-            font-size: 16px;
-            cursor: pointer;
-            color: inherit;
-        }
-
-        /* Fade In Effect */
-        .alert.fade-in {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* Fade Out Effect */
-        /* Fade Out Effect */
-        .alert.fade-out {
-            opacity: 0;
-            transform: translateY(-10px);
-            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
-        }
-    </style>
-
-    <script>
-        // Function to close alert manually
-        function closeAlert(element) {
-            const alert = element.closest(".alert"); // หาตัว container ของ alert
-            if (alert && !alert.classList.contains("fade-out")) {
-                alert.classList.add("fade-out"); // เพิ่ม class fade-out
-                setTimeout(() => {
-                    alert.style.display = "none"; // ซ่อนหลังจาก 500ms
-                }, 500); // ให้เวลาสำหรับการ Fade Out
-            }
-        }
-
-        // ฟังก์ชันแสดง alert และตั้งเวลา auto-hide หลังจาก 5 วินาที
-        document.addEventListener("DOMContentLoaded", () => {
-            setTimeout(() => {
-                document.querySelectorAll(".alert").forEach(alert => {
-                    alert.classList.add("fade-in"); // แสดง fade-in
-
-                    // Auto-hide after 5s
-                    setTimeout(() => closeAlert(alert.querySelector('.alert-close')), 5000); // ปิดหลัง 5 วินาที
-                });
-            }, 300); // 🕒 หน่วง 300ms ก่อน Fade In
-        });
-    </script>
-
-    <div class="table-responsive">
+    <div class="table-management">
+        <?php if (!empty($books)): ?>
+            <div class="table-header">
+                <span class="bold"><?= $headerTable; ?></span></h2>
+                <p class="log__count"><span class="bold"><?= count($books); ?></span> รายการ</p>
+            </div>
+        <?php endif; ?>
         <table class="table">
             <thead>
                 <tr class="tr__header">
-                    <th class="bold tr__booktitle">ชื่อรายการ</th>
-                    <th class="bold tr__categories">หมวดหมู่</th>
-                    <th class="bold tr__status">สถานะ</th>
-                    <th class="bold tr__action">การจัดการ</th>
+                    <th class="tr__booktitle"><span class="bold">ชื่อรายการ</span></th>
+                    <th class="tr__categories"><span class="bold">หมวดหมู่</span></th>
+                    <th class="tr__status"><span class="bold">สถานะ</span></th>
+                    <th class="tr__action"><span class="bold">การจัดการ</span></th>
                 </tr>
             </thead>
             <tbody>
-                <?php if (!empty($book)): ?>
-                    <?php foreach ($book as $key => $value): ?>
+                <?php if (!empty($books)): ?>
+                    <?php foreach ($books as $key => $value): ?>
                         <tr>
                             <td class="tr__booktitle">
                                 <div class="book_title">
@@ -282,8 +149,8 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                                     <span class="category-badge"><?= $value['category']; ?></span>
                                 </div>
                             </td>
-                            <td class="td__status">
-                                <div>
+                            <td>
+                                <div class="badge-status">
                                     <?php if ($value['status'] == 'publish'): ?>
                                         <span class="badge__publish">เผยแพร่</span>
                                     <?php elseif ($value['status'] == 'unpublish'): ?>
@@ -291,11 +158,11 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                                     <?php endif; ?>
                                 </div>
                             </td>
-                            <td class="td__action">
-                                <div class="actions-buttons">
+                            <td>
+                                <div class="actions-cell">
                                     <div class="tooltip">
                                         <span class="tooltip-text">ดูรายละเอียด</span>
-                                        <a href="/manage-books/view/<?= $value['book_id']; ?>" class="btn__view">
+                                        <a href="/manage-books/details/<?= $value['book_id']; ?>" class="btn__view">
                                             <i class="fas fa-eye"></i>
                                         </a>
                                     </div>
@@ -305,36 +172,33 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                                             <i class="fas fa-edit"></i>
                                         </a>
                                     </div>
-                                    <form action="<?= htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST"
-                                        class="delete-form">
-                                        <div class="tooltip">
-                                            <span class="tooltip-text">ลบหนังสือ</span>
-                                            <span type="button" class="btn__delete" data-modal="<?= $value['id']; ?>"
-                                                onclick="toggleDropdown(this)">
-                                                <i class="fas fa-trash"></i>
-                                            </span>
-                                        </div>
-
-                                        <!-- Dropdown Menu -->
-                                        <div class="dropdown-menu">
-                                            <a href="/manage-users/view/<?= $value['id']; ?>" class="dropdown-item">
-                                                <i class="fas fa-eye"></i> ดูรายละเอียด
-                                            </a>
-                                            <a href="/manage-users/edit/<?= $value['id']; ?>" class="dropdown-item">
-                                                <i class="fas fa-edit"></i> แก้ไขข้อมูล
-                                            </a>
-                                            <div class="dropdown-divider"></div>
-                                            <div class="dropdown-item danger" onclick="showConfirmDialog(<?= $value['id']; ?>)">
-                                                <i class="fas fa-trash"></i> ลบบัญชี
-                                            </div>
-                                        </div>
-                                    </form>
+                                    <div class="tooltip">
+                                        <span class="tooltip-text">แก้ไขข้อมูล</span>
+                                        <span class="btn__delete" onclick="showConfirmModal(<?= $value['book_id']; ?>)">
+                                            <i class="fas fa-trash"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </td>
                         </tr>
+                        <div class="modal hidden" id="confirmModal<?= $value['book_id']; ?>">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <i class="fa-solid fa-exclamation text-red-500 text-3xl"></i>
+                                    <h2>ยืนยันการลบข้อมูล</h2>
+                                </div>
+                                <div class="modal-actions">
+                                    <form method="POST" action="<?php $_SERVER['PHP_SELF'] ?>">
+                                        <input type="hidden" name="book_id" id="modal_user_id_<?= $value['book_id']; ?>"
+                                            value="<?= $value['book_id']; ?>">
+                                        <button type="submit" name="confirm" class="btn-confirm">ยืนยัน</button>
+                                    </form>
+                                    <button class="btn-cancel" onclick="closeConfirmModal()">ยกเลิก</button>
+                                </div>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <!-- เมื่อไม่มีค่าหนังสือในระบบ -->
                     <tr>
                         <td colspan="4" class="not__found">
                             <i class="fas fa-exclamation-circle"></i>
@@ -343,19 +207,43 @@ $book = $controller->getBooksBySearchNCategories($category, $search);
                     </tr>
                 <?php endif; ?>
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="logs__footer">
+                        <!-- แสดงข้อมูลจำนวนหน้า -->
+                        <?php if ($data['totalPages'] > 0): ?>
+                            <span class="pagination-info">
+                                หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
+                            </span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
+        <!-- Pagination -->
+        <?php if ($data['totalPages'] > 1): ?>
+            <div class="pagination">
+
+                <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
+                <?php if ($data['currentPage'] > 1): ?>
+                    <a class="pagination-btn" href="/logs-auth/1<?= $querySuffix ?>">&laquo;</a>
+                    <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
+                <?php endif; ?>
+
+                <!-- ลูปสร้างเลขหน้า -->
+                <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
+                    <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
+                    <a href="/logs-auth/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
+                        <?= $i ?>
+                    </a>
+                <?php endfor; ?>
+
+                <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
+                <?php if ($data['currentPage'] < $data['totalPages']): ?>
+                    <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
+                    <a class="pagination-btn" href="/logs-auth/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
-
-    <!-- การแบ่งหน้า pagination -->
-    <!-- <div class="pagination">
-        <a href="#"><i class="fas fa-angle-double-left"></i></a>
-        <a href="#"><i class="fas fa-angle-left"></i></a>
-        <a href="#" class="active">1</a>
-        <a href="#">2</a>
-        <a href="#">3</a>
-        <a href="#"><i class="fas fa-angle-right"></i></a>
-        <a href="#"><i class="fas fa-angle-double-right"></i></a>
-    </div> -->
-
-    <div class="dialog-overlay" id="dialog-overlay"></div>
 </section>

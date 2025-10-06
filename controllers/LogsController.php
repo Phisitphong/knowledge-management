@@ -10,51 +10,82 @@ class LogsController
         $this->logModel = new LogModel($db);
     }
 
-    // ฟังก์ชันสำหรับบันทึก Log
-    public function logAction($user_id, $action, $oldData, $data, $status, $message)
+    // ฟังก์ชันสำหรับเรียกดู Log_Books
+    public function getPaginatedBookLogs($page = 1, $search = null, $action = null, $startDate = null, $endDate = null)
     {
-        return $this->logModel->saveUserLog($user_id, $action, $oldData, $data, $status, $message);
+        $limit = 2;
+        $offset = ($page - 1) * $limit;
+
+        // ส่งพารามิเตอร์วันที่เพิ่มไปด้วย
+        $logs = $this->logModel->getPaginatedBookLogs($page, $search, $action, $startDate, $endDate);
+
+        $total = $this->logModel->countBookLogs($search, $action, $startDate, $endDate);
+
+        $totalPages = ceil($total / $limit);
+
+        return [
+            'logs' => $logs,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalRecords' => $total,
+            'search' => $search,
+            'action' => $action,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+        ];
     }
 
-    // ฟังก์ชันสำหรับบันทึก Log ของการจัดการหนังสือ
-    public function logBookAction($book_id, $action, $oldData, $data)
+    // ฟังก์ชันสำหรับเรียกดู Log_Users
+    public function getPaginatedUserLogs($page = 1, $search = null, $action = null, $status = null)
     {
-        return $this->logModel->saveBookLog($book_id, $action, $oldData, $data);
+        $limit = 2; // จำนวนรายการต่อหน้า
+        $offset = ($page - 1) * $limit;
+
+        // ดึงรายการ log พร้อมตัวกรอง
+        $logs = $this->logModel->getPaginatedUserLogs($limit, $offset, $search, $action, $status);
+
+        // นับจำนวน log ทั้งหมด (ใช้กรองเหมือนกัน)
+        $total = $this->logModel->countUserLogs($search, $action, $status);
+
+        // คำนวณจำนวนหน้าทั้งหมด
+        $totalPages = ceil($total / $limit);
+
+        // ส่งกลับข้อมูลทั้งหมดไปยัง View
+        return [
+            'logs' => $logs,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalRecords' => $total,
+            'search' => $search,
+            'action' => $action,
+            'status' => $status
+        ];
     }
 
-    // ฟังก์์ชันเรีกยดู Log
-    public function getLogs()
+    // ฟังก์ชันสำหรับเรียกดู Log_Auth
+    public function getPaginatedAuthLogs($page = 1, $search = null, $action = null, $status = null)
     {
-        return $this->logModel->getUserLogs();
-    }
+        $limit = 2; // จำนวนรายการต่อหน้า
+        $offset = ($page - 1) * $limit;
 
-    // ฟังก์ชันสำหรับเรียกดู Log ของผู้ใช้
-    public function getUserLogs($user_id)
-    {
-        return $this->logModel->getUserLogsByID($user_id);
-    }
+        // ดึงรายการ log พร้อมตัวกรอง
+        $logs = $this->logModel->getPaginatedAuthLogs($limit, $offset, $search, $action, $status);
 
-    // ค้นหาข้อมูล LogUsers
-    public function searchLogs($search)
-    {
-        return $this->logModel->searchLogs($search);
-    }
+        // นับจำนวน log ทั้งหมด (ใช้กรองเหมือนกัน)
+        $total = $this->logModel->countAuthLogs($search, $action, $status);
 
-    // ดึงข้อมูล Log ของการจัดการหนังสือทั้งหมด
-    public function getAllBookLogs()
-    {
-        return $this->logModel->getAllBookLogs();
-    }
+        // คำนวณจำนวนหน้าทั้งหมด
+        $totalPages = ceil($total / $limit);
 
-    // Controller: ดึงข้อมูล log หนังสือตาม search และ action (ยืดหยุ่นมากขึ้น)
-    public function getFilteredBookLogs(?string $search = null, ?string $action = null): array
-    {
-        // ถ้าไม่มี search และ action เลย ให้ดึงทั้งหมด
-        if (empty($search) && empty($action)) {
-            return $this->logModel->getAllBookLogs();
-        }
-
-        // ส่งค่าแบบตรงไปตรงมา ไม่ต้องแปลง null เป็น string
-        return $this->logModel->getBooksLog_BySearchAndAction($search, $action);
+        // ส่งกลับข้อมูลทั้งหมดไปยัง View
+        return [
+            'logs' => $logs,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalRecords' => $total,
+            'search' => $search,
+            'action' => $action,
+            'status' => $status
+        ];
     }
 }

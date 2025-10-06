@@ -1,321 +1,351 @@
 <?php
 
-// require section
-require_once './assets/config/config.php';
-require_once './assets/config/database.php';
-require_once './assets/includes/convertToThaiDateTime.php';
-require_once './controllers/AuthController.php';
-require_once './controllers/UserController.php';
-
-$database = new Database();
-$db = $database->conn;
-
-
-$userData = null; // ตัวแปรเก็บข้อมูลผู้ใช้ในกรณีแก้ไข
-
-$controller = new UserController($db);
-
-
 // ตรวจสอบว่ามีการส่งข้อมูล POST มาหรือไม่
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $id = $_POST['user_id'] ?? null; // ตรวจสอบว่ามี user_id หรือไม่
+
     $data = [
-        'user_id' => $_POST['user_id'],
         'username' => $_POST['username'],
-        'password' => $_POST['password'],
         'title' => $_POST['title'],
         'firstname' => $_POST['firstname'],
         'lastname' => $_POST['lastname'],
         'urole' => $_POST['urole'],
-        'status' => "1"
+        'status' => $_POST['status'],
+        'action_by' => $adminData['title'] . $adminData['firstname'] . ' ' . $adminData['lastname']
     ];
 
-    $action_by = $adminData['title'] . $adminData['firstname'] . ' ' . $adminData['lastname'];
+    // password กรอกใหม่เท่านั้นถึงจะบันทึก
+    if (!empty($_POST['password'])) {
+        $data['password'] = $_POST['password'];
+    }
 
     // ตรวจสอบว่ามีการส่ง user_id มาหรือไม่
     if (isset($_POST['user_id'])) {
         // กรณีแก้ไขข้อมูล
         $dataID = $_POST['user_id'];
-        $controller->updateUser($dataID, $data, $action_by);
+        $userController->updateUser($dataID, $data);
     } else {
         // กรณีเพิ่มข้อมูลใหม่
-        $controller->createUser($data);
+        $userController->createUser($data);
     }
 }
 
 if (isset($id)) {
     $user_id = $id;
-    $userData = $controller->getUserById($user_id);
+    $userData = $userController->getUserById($user_id);
 }
 ?>
 
 <!-- Alert -->
-<?php require_once './core/Flash.php'; ?>
-
-<!-- Alert -->
-<?php if (Flash::has('success')): ?>
-    <div class="popup-alert success">
-        <i class="fa-regular fa-circle-check"></i>
-        <span>เพิ่มข้อมูลสำเร็จ</span>
-        <!-- <span><?= Flash::get('success') ?></span> -->
-        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
-    </div>
-<?php endif; ?>
-<?php if (Flash::has('error')): ?>
-    <div class="popup-alert error">
-        <i class="fa-regular fa-circle-xmark"></i>
-        <span><?= Flash::get('error') ?></span>
-        <button class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
-    </div>
-<?php endif; ?>
-
+<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/core/Flash.php'; ?>
+<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/views/ManageBook/Alert.php'; ?>
 
 <div class="manageUser-addEdit">
     <div class="manageUser-header">
-        <!-- Breadcrumbs -->
         <?php
-        $currentUrl = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
-        // สร้างลิสต์ที่แมป URL กับชื่อที่อยากแสดง
-        $breadcrumbs = [
-            '/manage-book' => 'รายการผู้ดูแลระบบ',
-            '/manage-users' => 'รายการสมาชิก',
-            '/manage-users/add' => 'เพิ่มสมาชิก',
-            '/logs-users' => 'ประวัติการใช้งาน',
-        ];
-
-        // สร้างเส้นทาง breadcrumb
-        $breadcrumbPaths = [];
-
-        // แยก path ออกมาเป็นส่วน ๆ
-        $parts = explode('/', trim($currentUrl, '/'));
-        $path = '';
-        foreach ($parts as $part) {
-            $path .= '/' . $part;
-            if (isset($breadcrumbs[$path])) {
-                $breadcrumbPaths[$path] = $breadcrumbs[$path];
-            }
-        }
+        include_once $_SERVER['DOCUMENT_ROOT'] . '/views/components/Breadcrumb.php';
         ?>
-
-        <div class="breadcumb">
-            <a href="javascript:history.back()" class="breadcumb-arrow">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-
-            <a href="<?= BASE_URL; ?>/dashboard" class="breadcumb-separator">
-                <i class="fas fa-home"></i> หน้าหลัก
-            </a>
-
-            <?php
-            $total = count($breadcrumbPaths);
-            $i = 0;
-            foreach ($breadcrumbPaths as $url => $title):
-                $i++;
-                ?>
-                <span class="breadcumb-separator">/</span>
-                <?php if ($i === $total): ?>
-                    <!-- ตัวสุดท้ายทำตัวหนา -->
-                    <span class="breadcumb-link"><?= htmlspecialchars($title); ?></span>
-                <?php else: ?>
-                    <!-- ตัวก่อนหน้าทำเป็นลิงก์ธรรมดา -->
-                    <a href="<?= BASE_URL . $url; ?>" class="breadcumb-separator">
-                        <?= htmlspecialchars($title); ?>
-                    </a>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        </div>
     </div>
 
-    <!-- แบบฟอร์มผู้ใช้พร้อม Header และ CSS ใหม่ -->
-    <form action="<?php htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST" class="form__user">
+    <!-- แบบฟอร์มผู้ใช้พร้อม -->
+    <form id="userForm" action="<?php htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="POST" class="form-user">
         <?php if (isset($userData['user_id'])): ?>
-            <input type="text" name="user_id" value="<?= htmlspecialchars($userData['user_id']); ?>">
+            <input type="hidden" name="user_id" value="<?= htmlspecialchars($userData['user_id']); ?>">
         <?php endif; ?>
-        <!-- ส่วนข้อมูลเข้าสู่ระบบ -->
-        <div class="form-header">
-            <h4 class="bold">ข้อมูลเข้าสู่ระบบ</h4>
-            <p>กรุณากรอกข้อมูลสำหรับการเข้าสู่ระบบของผู้ดูแล กรอกข้อมูลส่วนตัวของผู้ดูแลระบบ</p>
-        </div>
-        <div class="form-section">
-            <div class="form__col">
+
+        <!-- SECTION 1 -->
+        <section class="form-section">
+            <div class="section-header">
+                <span class="section-title">ข้อมูลเข้าสู่ระบบ</span>
+                <span class="section-desc">กรุณากรอกข้อมูลสำหรับการเข้าสู่ระบบของผู้ดูแล พร้อมข้อมูลส่วนตัว</span>
+            </div>
+
+            <div class="form-grid">
                 <div class="form-group">
                     <label for="username">ชื่อผู้ใช้ (USERNAME)</label>
-                    <input type="text" id="username" name="username" value="<?= $userData['username'] ?? ''; ?>">
-                    <input type="hidden" name="urole" value="0">
+                    <input type="text" id="username" name="username" value="<?= $userData['username'] ?? ''; ?>"
+                        required>
                 </div>
+
                 <div class="form-group">
                     <label for="password">รหัสผ่าน (PASSWORD)</label>
-                    <input type="text" id="password" name="password">
-
+                    <input type="password" id="password" name="password">
                 </div>
-            </div>
 
-            <!-- ส่วนข้อมูลส่วนตัว -->
-            <div class="form__col">
+                <!-- ================================
+     Custom Dropdown แบบ Slack-Style
+     ================================ -->
                 <div class="form-group">
                     <label for="title">คำนำหน้า</label>
-                    <select id="title" name="title">
-                        <option value="" disabled <?= empty($userData['title']) ? 'selected' : '' ?>>กรุณาเลือก</option>
 
-                        <optgroup label="จ่า">
-                            <option value="จ.ต." <?= ($userData['title'] ?? '') === 'จ.ต.' ? 'selected' : '' ?>>จ่าตรี
-                            </option>
-                            <option value="จ.ท." <?= ($userData['title'] ?? '') === 'จ.ท.' ? 'selected' : '' ?>>จ่าโท
-                            </option>
-                            <option value="จ.อ." <?= ($userData['title'] ?? '') === 'จ.อ.' ? 'selected' : '' ?>>จ่าเอก
-                            </option>
-                        </optgroup>
+                    <div class="custom-select" id="customTitleSelect">
+                        <!-- Trigger แสดงค่าที่เลือก -->
+                        <div class="select-trigger">
+                            <?= !empty($userData['title']) ? htmlspecialchars($userData['title']) : 'กรุณาเลือก' ?>
+                        </div>
 
-                        <optgroup label="พันจ่า">
-                            <option value="พ.จ.ต." <?= ($userData['title'] ?? '') === 'พ.จ.ต.' ? 'selected' : '' ?>>
-                                พันจ่าตรี</option>
-                            <option value="พ.จ.ท." <?= ($userData['title'] ?? '') === 'พ.จ.ท.' ? 'selected' : '' ?>>
-                                พันจ่าโท</option>
-                            <option value="พ.จ.อ." <?= ($userData['title'] ?? '') === 'พ.จ.อ.' ? 'selected' : '' ?>>
-                                พันจ่าเอก</option>
-                        </optgroup>
+                        <!-- รายการตัวเลือก -->
+                        <div class="options">
+                            <div class="optgroup">จ่า</div>
+                            <div class="option" data-value="จ.ต.">จ่าตรี</div>
+                            <div class="option" data-value="จ.ท.">จ่าโท</div>
+                            <div class="option" data-value="จ.อ.">จ่าเอก</div>
 
-                        <optgroup label="เรือ">
-                            <option value="ร.ต." <?= ($userData['title'] ?? '') === 'ร.ต.' ? 'selected' : '' ?>>เรือตรี
-                            </option>
-                            <option value="ร.ท." <?= ($userData['title'] ?? '') === 'ร.ท.' ? 'selected' : '' ?>>เรือโท
-                            </option>
-                            <option value="ร.อ." <?= ($userData['title'] ?? '') === 'ร.อ.' ? 'selected' : '' ?>>เรือเอก
-                            </option>
-                        </optgroup>
+                            <div class="optgroup">พันจ่า</div>
+                            <div class="option" data-value="พ.จ.ต.">พันจ่าตรี</div>
+                            <div class="option" data-value="พ.จ.ท.">พันจ่าโท</div>
+                            <div class="option" data-value="พ.จ.อ.">พันจ่าเอก</div>
 
-                        <optgroup label="นาวา">
-                            <option value="น.ต." <?= ($userData['title'] ?? '') === 'น.ต.' ? 'selected' : '' ?>>นาวาตรี
-                            </option>
-                            <option value="น.ท." <?= ($userData['title'] ?? '') === 'น.ท.' ? 'selected' : '' ?>>นาวาโท
-                            </option>
-                            <option value="น.อ." <?= ($userData['title'] ?? '') === 'น.อ.' ? 'selected' : '' ?>>นาวาเอก
-                            </option>
-                        </optgroup>
-                    </select>
+                            <div class="optgroup">เรือ</div>
+                            <div class="option" data-value="ร.ต.">เรือตรี</div>
+                            <div class="option" data-value="ร.ท.">เรือโท</div>
+                            <div class="option" data-value="ร.อ.">เรือเอก</div>
+
+                            <div class="optgroup">นาวา</div>
+                            <div class="option" data-value="น.ต.">นาวาตรี</div>
+                            <div class="option" data-value="น.ท.">นาวาโท</div>
+                            <div class="option" data-value="น.อ.">นาวาเอก</div>
+                        </div>
+
+                        <!-- hidden input เก็บค่าไปส่ง PHP -->
+                        <input type="hidden" name="title" id="title"
+                            value="<?= htmlspecialchars($userData['title'] ?? '') ?>">
+                    </div>
                 </div>
+
+                <!-- ================================
+     CSS (Custom Select Style)
+     ================================ -->
+                <style>
+                    .form-group {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 6px;
+                        font-family: "Sarabun", sans-serif;
+                        width: 280px;
+                    }
+
+                    .form-group label {
+                        font-size: 14px;
+                        font-weight: 500;
+                        color: #333;
+                    }
+
+                    .custom-select {
+                        position: relative;
+                        user-select: none;
+                    }
+
+                    .select-trigger {
+                        padding: 10px 14px;
+                        border: 1px solid #ddd;
+                        border-radius: 10px;
+                        background: #fff;
+                        cursor: pointer;
+                        font-size: 14px;
+                        color: #333;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        transition: border 0.2s ease, box-shadow 0.2s ease;
+                    }
+
+                    .select-trigger::after {
+                        content: "▾";
+                        /* ลูกศร */
+                        font-size: 14px;
+                        color: #666;
+                    }
+
+                    .select-trigger.active {
+                        border-color: #007aff;
+                        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
+                    }
+
+                    .options {
+                        position: absolute;
+                        top: calc(100% + 4px);
+                        left: 0;
+                        right: 0;
+                        background: #fff;
+                        border: 1px solid #ddd;
+                        border-radius: 10px;
+                        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+                        max-height: 220px;
+                        overflow-y: auto;
+                        display: none;
+                        z-index: 100;
+                        animation: fadeIn 0.15s ease-in-out;
+                    }
+
+                    .option,
+                    .optgroup {
+                        padding: 10px 14px;
+                        font-size: 14px;
+                    }
+
+                    .option {
+                        cursor: pointer;
+                        transition: background 0.2s;
+                    }
+
+                    .option:hover {
+                        background: #f5f5f5;
+                    }
+
+                    .option.selected {
+                        background: #eaf3ff;
+                        font-weight: 600;
+                        color: #007aff;
+                    }
+
+                    .optgroup {
+                        font-weight: bold;
+                        font-size: 13px;
+                        color: #666;
+                        background: #fafafa;
+                        cursor: default;
+                    }
+
+                    @keyframes fadeIn {
+                        from {
+                            opacity: 0;
+                            transform: translateY(-5px);
+                        }
+
+                        to {
+                            opacity: 1;
+                            transform: translateY(0);
+                        }
+                    }
+                </style>
+
+                <!-- ================================
+     JavaScript (Custom Select Logic)
+     ================================ -->
+                <script>
+                    document.addEventListener("DOMContentLoaded", () => {
+                        const select = document.getElementById("customTitleSelect");
+                        const trigger = select.querySelector(".select-trigger");
+                        const options = select.querySelector(".options");
+                        const hiddenInput = select.querySelector("input[name='title']");
+
+                        // เปิด/ปิด dropdown
+                        trigger.addEventListener("click", () => {
+                            options.style.display = options.style.display === "block" ? "none" : "block";
+                            trigger.classList.toggle("active");
+                        });
+
+                        // เลือก option
+                        select.querySelectorAll(".option").forEach(opt => {
+                            opt.addEventListener("click", () => {
+                                const value = opt.dataset.value;
+                                const text = opt.textContent;
+
+                                // อัพเดท trigger text
+                                trigger.textContent = text;
+                                // อัพเดท hidden input
+                                hiddenInput.value = value;
+
+                                // mark option ที่เลือก
+                                select.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                                opt.classList.add("selected");
+
+                                // ปิด dropdown
+                                options.style.display = "none";
+                                trigger.classList.remove("active");
+                            });
+                        });
+
+                        // ปิด dropdown เมื่อคลิกรอบนอก
+                        document.addEventListener("click", e => {
+                            if (!select.contains(e.target)) {
+                                options.style.display = "none";
+                                trigger.classList.remove("active");
+                            }
+                        });
+
+                        // ✅ ตั้งค่าเริ่มต้นจาก PHP ($userData['title'])
+                        const preselected = hiddenInput.value;
+                        if (preselected) {
+                            const preOpt = select.querySelector(`.option[data-value="${preselected}"]`);
+                            if (preOpt) {
+                                trigger.textContent = preOpt.textContent;
+                                preOpt.classList.add("selected");
+                            }
+                        }
+                    });
+                </script>
+
                 <div class="form-group">
                     <label for="firstname">ชื่อ</label>
-                    <input type="text" id="firstname" name="firstname" value="<?= $userData['firstname'] ?? ''; ?>">
+                    <input type="text" id="firstname" name="firstname" value="<?= $userData['firstname'] ?? ''; ?>"
+                        required>
                 </div>
+
                 <div class="form-group">
                     <label for="lastname">นามสกุล</label>
-                    <input type="text" id="lastname" name="lastname" value="<?= $userData['lastname'] ?? ''; ?>">
+                    <input type="text" id="lastname" name="lastname" value="<?= $userData['lastname'] ?? ''; ?>"
+                        required>
                 </div>
             </div>
-        </div>
+        </section>
 
+        <!-- SECTION 2 -->
+        <section class="form-section">
+            <div class="section-header">
+                <span class="section-title">ประเภทการเข้าถึง</span>
+                <span class="section-desc">กำหนดระดับสิทธิ์ในการเข้าถึงข้อมูลของผู้ดูแลระบบ</span>
+            </div>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="urole" value="1" <?= ($userData['urole'] ?? '') === '1' ? 'checked' : '' ?>>
+                    <span class="radio-title">ผู้ดูแลระบบเต็มรูปแบบ</span>
+                    <small>จัดการทุกอย่างในระบบได้</small>
+                </label>
+                <label>
+                    <input type="radio" name="urole" value="2" <?= ($userData['urole'] ?? '') === '2' ? 'checked' : '' ?>>
+                    <span class="radio-title">ผู้ดูแลเฉพาะหมวดหนังสือ</span>
+                    <small>จัดการเฉพาะข้อมูลหนังสือ</small>
+                </label>
+            </div>
+        </section>
 
-        <!-- ส่วนประเภทการเข้าถึง -->
-        <div class="form__subheader">
-            <h4 class="bold">ประเภทการเข้าถึง</h4>
-            <p>กำหนดระดับสิทธิ์ในการเข้าถึงข้อมูลของผู้ดูแลระบบ</p>
-        </div>
-        <div class="radio-group">
-            <label class="radio-option">
-                <input type="radio" name="urole" value="1" <?= ($userData['urole'] ?? '') === '1' ? 'checked' : '' ?>>
-                <div class="radio_descrition">
-                    <span class="radio-title bold">ผู้ดูแลระบบเต็มรูปแบบ</span>
-                    <small>สามารถจัดการข้อมูลทั้งหมดภายในระบบได้ เช่น หนังสือ, ผู้ใช้, และประวัติการใช้งาน</small>
-                </div>
-            </label>
-            <label class="radio-option">
-                <input type="radio" name="urole" value="2" <?= ($userData['urole'] ?? '') === '2' ? 'checked' : '' ?>>
-                <div class="radio_descrition">
-                    <span class="radio-title bold">ผู้ดูแลเฉพาะหมวดหนังสือ</span>
-                    <small>สามารถจัดการเฉพาะข้อมูลหนังสือเท่านั้น ไม่สามารถเข้าถึงข้อมูลผู้ใช้หรือ log ได้</small>
-                </div>
-            </label>
-        </div>
+        <!-- SECTION 3 -->
+        <section class="form-section">
+            <div class="section-header">
+                <span class="section-title">สถานะการใช้งาน</span>
+                <span class="section-desc">กำหนดสถานะบัญชีผู้ดูแลระบบ</span>
+            </div>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="status" value="1" <?= ($userData['status'] ?? '') === '1' ? 'checked' : '' ?>>
+                    <span class="radio-title">พร้อมใช้งาน</span>
+                    <small>เข้าสู่ระบบและจัดการได้</small>
+                </label>
+                <label>
+                    <input type="radio" name="status" value="2" <?= ($userData['status'] ?? '') === '2' ? 'checked' : '' ?>>
+                    <span class="radio-title">ระงับบัญชี</span>
+                    <small>ไม่สามารถเข้าสู่ระบบ</small>
+                </label>
+            </div>
+        </section>
 
+        <!-- ACTION -->
         <div class="form-actions">
             <button type="button" class="btn btn-secondary">ยกเลิก</button>
-            <button type="submit"
-                class="btn btn-primary"><?= isset($userData) ? 'บันทึกการแก้ไข' : 'บันทึก'; ?></button>
+            <button id="saveButton" type="submit" class="btn btn-primary" disabled>
+                <?= isset($userData) ? 'บันทึกการแก้ไข' : 'บันทึก'; ?>
+            </button>
         </div>
     </form>
 </div>
 
-<style>
-    @keyframes fadeIn {
-        0% {
-            opacity: 0;
-            transform: translate(-50%, -60%);
-        }
 
-        100% {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-        }
-    }
-
-    @keyframes fadeOut {
-        0% {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-        }
-
-        100% {
-            opacity: 0;
-            transform: translate(-50%, -40%);
-        }
-    }
-
-    .popup-alert {
-        position: fixed;
-        top: 20%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background-color: white;
-        color: #333;
-        border-radius: 8px;
-        padding: 16px 24px;
-        border: 1px solid #e0e0e0;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-width: 300px;
-
-        /* Animation default state */
-        animation: fadeIn 0.5s ease forwards;
-    }
-
-    /* Add fade out class */
-    .popup-alert.fade-out {
-        animation: fadeOut 0.5s ease forwards;
-    }
-
-    .popup-alert.success i {
-        color: #4caf50;
-    }
-
-    .popup-alert.success span {
-        font-size: 0.9rem;
-    }
-
-    .popup-alert.error {
-        border-left: 6px solid #f44336;
-    }
-
-    .popup-alert .close__popupalert {
-        border: none;
-        font-size: 1em;
-        cursor: pointer;
-        color: #fff;
-        background-color: #4caf50;
-        border-radius: 4px;
-        padding: 0.25rem 0.6rem;
-        transition: background 0.2s;
-    }
-
-    .popup-alert .close__popupalert:hover {
-        background-color: #388e3c;
-    }
-</style>
-
-
+<!-- ===============
+    JAVASCRIPT
+    ================ -->
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const alerts = document.querySelectorAll('.popup-alert');
@@ -342,5 +372,40 @@ if (isset($id)) {
                 });
             }
         });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("userForm");
+        const saveButton = document.getElementById("saveButton");
+
+        // เก็บค่าเริ่มต้นของฟอร์ม
+        const originalData = new FormData(form);
+        let isFormChanged = false;
+
+        // ฟังก์ชันเปรียบเทียบค่าใหม่กับค่าเริ่มต้น
+        function checkFormChanged() {
+            isFormChanged = false; // reset
+            const currentData = new FormData(form);
+            for (let [key, value] of currentData.entries()) {
+                if (originalData.get(key) !== value) {
+                    isFormChanged = true;
+                    break;
+                }
+            }
+            // อัปเดตปุ่มบันทึก
+            saveButton.disabled = !isFormChanged;
+        }
+
+
+        // ตรวจสอบการเปลี่ยนแปลงใน input, textarea, select
+        form.querySelectorAll("input, select, textarea").forEach((el) => {
+            el.addEventListener("input", checkFormChanged);
+            el.addEventListener("change", checkFormChanged); // สำหรับ radio, select
+        });
+
+        // เริ่มต้นด้วยการ disable ปุ่ม
+        saveButton.disabled = true;
     });
 </script>

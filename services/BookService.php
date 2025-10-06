@@ -4,12 +4,12 @@
 class BookService
 {
     private BookModel $bookModel;
-    private LogService $logservice;
+    private LogService $logService;
 
-    public function __construct($bookModel, $logservice)
+    public function __construct($bookModel, $logService)
     {
         $this->bookModel = $bookModel;
-        $this->logservice = $logservice;
+        $this->logService = $logService;
     }
 
     public function getAllBooks()
@@ -20,6 +20,29 @@ class BookService
     public function getBookById($id)
     {
         return is_numeric($id) ? $this->bookModel->getBookById($id) : null;
+    }
+
+    // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
+    public function getPaginatedBooks($page = 1, $search = null, $category = null, $department = null, $fiscal_year = null)
+    {
+        $limit = 5;
+        $offset = ($page - 1) * $limit;
+
+        $books = $this->bookModel->getPaginatedBooks($limit, $offset, $search, $category, $department, $fiscal_year);
+        
+        $total = $this->bookModel->countBooks($search, $category, $department, $fiscal_year);
+        $totalPages = ceil($total / $limit);
+
+        return [
+            'books' => $books,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalRecords' => $total,
+            'search' => $search,
+            'category' => $category,
+            'department' => $department,
+            'fiscal_year' => $fiscal_year,
+        ];
     }
 
     public function getBooksBySearch($search)
@@ -34,66 +57,127 @@ class BookService
 
     public function getBooksBySearchNCategories($category = null, $search = null)
     {
-        if ($category && $search)
-            return $this->bookModel->getBooksBySearchNCategories($category, $search);
-        if ($category)
-            return $this->bookModel->getBooksByCategory($category);
-        if ($search)
-            return $this->bookModel->getBooksBySearch($search);
-        return $this->bookModel->getBooks();
+        return match (true) {
+            $category && $search => $this->bookModel->getBooksBySearchNCategories($category, $search),
+            $category => $this->bookModel->getBooksByCategory($category),
+            $search => $this->bookModel->getBooksBySearch($search),
+            default => $this->bookModel->getBooks()
+        };
     }
 
     public function createBook($data, $files)
     {
         if (!$this->isValid($data, $files)) {
-            $_SESSION['errorAlert'] = "ข้อมูลผิดพลาด.";
-            header('Location: /manage-books');
-            exit();
+            return ['success' => false, 'message' => 'ข้อมูลผิดพลาด'];
         }
 
-        $book_id = $this->bookModel->createBook($data, $files);
-        $book_data = $this->bookModel->getBookById($book_id);
-        $this->logservice->logBookAction([
-            'book_id' => $book_id,
-            'action' => 'CREATE',
-            'old_data' => null,
-            'new_data' => $book_data,
-        ]);
+        try {
+            $bookId = $this->bookModel->createBook($data, $files);
+            $newData = $this->bookModel->getBookById($bookId);
 
-        $_SESSION['successAlert'] = "เพิ่มข้อมูลสำเร็จ.";
-        header('Location: /manage-books');
-        exit();
+            $this->logService->logBookAction([
+                'book_id' => $bookId,
+                'action' => 'CREATE',
+                'old_data' => null,
+                'new_data' => $newData,
+                'action_by' => $data['action_by'] ?? null,
+                'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+            ]);
+
+            return ['success' => true, 'message' => 'เพิ่มข้อมูลสำเร็จ'];
+        } catch (Exception $e) {
+            return ['success' => false, 'message' => 'เกิดข้อผิดพลาด: ' . $e->getMessage()];
+        }
     }
 
     public function updateBook($id, $data, $files)
     {
-        $oldData = $this->bookModel->getBookById($id);
-        $result = $this->bookModel->updateBook($id, $data, $files);
-        $newData = $this->bookModel->getBookById($id);
+        try {
+            $oldData = $this->bookModel->getBookById($id);
+            if (!$oldData) {
+                return false;
+            }
 
-        if ($result) {
-            $this->logservice->logBookAction([
-                'book_id' => $id,
-                'action' => 'UPDATE',
-                'old_data' => $oldData,
-                'new_data' => $newData,
-            ]);
+            $this->bookModel->updateBook($id, $data, $files);
+
+            // ตรวจหาค่าที่มีการเปลี่ยนแปลง
+            $changed = [];
+            foreach ($data as $key => $newValue) {
+                if (!isset($oldData[$key])) {
+                    continue;
+                }
+
+                if ($key === 'password') {
+                    if (!empty($newValue)) {
+                        $changed[$key] = true; // ไม่ต้อง log ค่า
+                    }
+                    continue;
+                }
+
+                if (strval($newValue) !== strval($oldData[$key])) {
+                    $changed[$key] = [
+                        'old' => $oldData[$key],
+                        'new' => $newValue,
+                    ];
+                }
+            }
+
+            if (!empty($changed)) {
+                $this->logService->logBookAction([
+                    'book_id' => $id,
+                    'action' => 'UPDATE',
+                    'old_data' => array_intersect_key($oldData, $changed),
+                    'new_data' => array_intersect_key($data, $changed),
+                    'action_by' => $data['action_by'] ?? null,
+                    'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+                ]);
+            }
+
+            return ['success' => true, 'message' => 'อัปเดตข้อมูลสำเร็จ'];
+        } catch (Exception $e) {
+            return ['success' => false, 'message' => 'เกิดข้อผิดพลาด: ' . $e->getMessage()];
         }
-        return $result;
     }
 
     public function deleteBook($id)
     {
         if (!is_numeric($id)) {
-            $_SESSION['error'] = "ไม่พบข้อมูล";
-        } elseif ($this->bookModel->deleteBook($id)) {
-            $_SESSION['success'] = "ลบข้อมูลสำเร็จ";
-        } else {
-            $_SESSION['error'] = "เกิดข้อผิดพลาดในการลบ";
+            return ['success' => false, 'message' => 'รหัสหนังสือไม่ถูกต้อง'];
         }
 
-        header('Location: /dashboard/manage');
-        exit();
+        try {
+            $oldData = $this->bookModel->getBookById($id);
+            $result = $this->bookModel->deleteBook($id);
+
+            if ($result) {
+                $this->logService->logBookAction([
+                    'book_id' => $id,
+                    'action' => 'DELETE',
+                    'old_data' => $oldData,
+                    'new_data' => null,
+                    'action_by' => $_SESSION['action_by'] ?? 'system',
+                    'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+                ]);
+                return ['success' => true, 'message' => 'ลบข้อมูลสำเร็จ'];
+            }
+
+            return ['success' => false, 'message' => 'ไม่สามารถลบข้อมูลได้'];
+        } catch (Exception $e) {
+            return ['success' => false, 'message' => 'เกิดข้อผิดพลาด: ' . $e->getMessage()];
+        }
+    }
+
+    private function isValid($data, $files)
+    {
+        return isset(
+            $data['book_name'],
+            $data['fiscal_year'],
+            $data['pages'],
+            $data['category'],
+            $data['department'],
+            $files['book_img']['name'],
+            $files['pdf']['name']
+        ) && !empty($data['book_name']) && !empty($files['pdf']['name']);
     }
 
     public function addCount($bookID)
@@ -127,16 +211,5 @@ class BookService
 
         readfile($file_path);
         exit;
-    }
-
-    private function isValid($data, $files)
-    {
-        $requiredFields = ['book_name', 'fiscal_year', 'pages', 'category', 'department'];
-        foreach ($requiredFields as $field) {
-            if (empty($data[$field]))
-                return false;
-        }
-
-        return !empty($files['book_img']) && !empty($files['pdf']);
     }
 }

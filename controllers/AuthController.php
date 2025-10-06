@@ -13,41 +13,23 @@ class AuthController
         }
     }
 
-    // public function login()
-    // {
-    //     // หากเข้าสู่ระบบแล้ว ไม่ให้เข้าหน้า Login
-    //     if (!empty($_SESSION['user'])) {
-    //         header("Location: /dashboard");
-    //         exit;
-    //     }
-
-    //     loadView('', 'Auth/sign_in', ['pageTitle' => 'เข้าสู่ระบบ']);
-    // }
-
-    public function Login($username, $password)
+    public function login($username, $password)
     {
-        // if (empty($username) || empty($password)) {
-        //     $_SESSION['error'] = 'กรุณากรอก <span id="B">USERNAME และ PASSWORD</span>';
+        $result = $this->authService->login($username, $password);
 
-        //     $this->authService->Login($username, $password);
-
-        //     header('Location: /login');
-        //     exit;
-        // }
-
-        $user = $this->authService->Login($username, $password);
-
-        if ($user) {
-            $_SESSION['adminLogin'] = $user['user_id'];
-            $_SESSION['success'] = 'เข้าสู่ระบบสำเร็จ';
+        if ($result['success']) {
+            $_SESSION['adminLogin'] = $result['user']['user_id'];
+            $_SESSION['urole'] = $result['user']['urole'];
+            $_SESSION['login_success'] = true;
 
             header('Location: /dashboard');
-            exit;
         } else {
+            $_SESSION['error'] = $result['message'];
             header('Location: /login');
-            exit;
         }
+        exit;
     }
+
 
     public function logout()
     {

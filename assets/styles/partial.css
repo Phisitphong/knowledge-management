@@ -1,0 +1,736 @@
+/* =========== HEADER ========== */
+.header {
+  background-color: rgb(10, 52, 204);
+  color: white;
+  width: 100%;
+  height: 60px;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease-in-out;
+}
+
+.header-hidden {
+  transform: translateY(-100%);
+}
+
+.header_nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1300px;
+  height: 100%;
+  margin: 0 auto;
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+.header_navbanner_name_00 {
+  display: flex;
+  flex-direction: column;
+
+  & .header_navbanner_name-1 {
+    font-size: 1.2rem;
+    color: #fff;
+  }
+
+  & .header_navbanner_name-2 {
+    font-size: 0.8rem;
+  }
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  img {
+    height: 40px;
+    width: 40px;
+  }
+
+  p {
+    color: #fff;
+    font-size: 1rem;
+  }
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 25px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.hamburger .bar {
+  height: 3px;
+  width: 100%;
+  background-color: #fff;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+/* เมนูเมื่อเปิดในมือถือ */
+.menus.active {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 60px;
+  left: 0;
+  width: 100%;
+  background-color: rgb(10, 52, 204);
+  padding: 1rem 0;
+}
+
+.menus.active li {
+  margin: 1rem 0;
+  text-align: center;
+}
+
+/* ส่วนแสดงข้อมูลผู้ใช้ */
+.user_dropdown {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+
+  /* ส่วนแสดงข้อมูลผู้ใช้ */
+  .userInfo {
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #ffffff;
+    padding: 0.55rem 1rem;
+    border-radius: 5px;
+    transition: all 0.3s;
+    background-color: #0969da;
+
+    &:hover {
+      color: #ffffff;
+      background-color: #0969da;
+    }
+  }
+  /* color: #003366; */
+  /* Dropdown Menu */
+  .dropdownMenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 0.5rem;
+    background: #ffffff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    min-width: 100%;
+    overflow: hidden;
+    z-index: 100;
+
+    .dropdownItem {
+      font-size: 0.875em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      text-decoration: none;
+      color: #003366;
+      transition: background 0.3s ease;
+
+      .dropdown-menu .dropdown-item i {
+        font-size: 16px;
+      }
+
+      &:hover {
+        background: rgba(0, 51, 102, 0.1);
+        font-family: Sarabun-bold;
+        transition: font-famimy 0.3s;
+      }
+    }
+
+    .logout {
+      color: red;
+    }
+  }
+}
+
+/* โมดัลออกจากระบบ */
+.logoutMODAL {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.logoutMODAL_content {
+  background-color: #fff;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.logoutMODAL_popup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logoutMODAL_sec01 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logoutMODAL_sec01 i {
+  font-size: 3rem;
+  color: red;
+}
+
+.logoutMODAL_sec01 span {
+  font-size: 1.1rem;
+  color: #000;
+  text-align: center;
+}
+
+.logoutMODAL_sec02 {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.profileUser,
+.confirmLogout {
+  padding: 0.5rem 1.5rem;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+  text-align: center;
+}
+
+.profileUser {
+  background-color: rgb(30, 124, 248);
+  color: #fff;
+}
+
+.profileUser:hover {
+  background-color: rgb(0, 86, 199);
+}
+
+.confirmLogout {
+  background-color: #e63446;
+  color: #fff;
+}
+
+.confirmLogout:hover {
+  background-color: #c50014;
+}
+
+.cancel_del {
+  background-color: #ffffff;
+  color: #000;
+  border: 1px solid #d0d7de;
+}
+
+.cancel_del:hover {
+  background-color: #f2f2f2;
+}
+
+/* ปุ่มกลับขึ้นบน */
+#backToTop {
+  position: fixed;
+  bottom: 40px;
+  right: 40px;
+  width: 60px;
+  height: 60px;
+  background-color: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+  opacity: 0;
+  visibility: hidden;
+}
+
+#backToTop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+#backToTop svg {
+  width: 24px;
+  height: 24px;
+}
+
+#backToTop .progress {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: conic-gradient(#3498db 0deg, #d3d3d3 0deg);
+  z-index: -1;
+  transition: background 0.3s ease;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+  .hamburger {
+    display: flex;
+  }
+
+  .menus {
+    display: none;
+  }
+
+  .menus.active {
+    display: flex;
+  }
+
+  .header_nav {
+    padding: 0 1rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .logo span {
+    font-size: 0.9rem;
+  }
+
+  .menus a,
+  .menus button {
+    font-size: 0.9rem;
+  }
+
+  .infoUser01 {
+    font-size: 0.9rem;
+  }
+
+  .infoUser02 {
+    display: none;
+  }
+
+  #backToTop {
+    width: 50px;
+    height: 50px;
+    bottom: 20px;
+    right: 20px;
+  }
+
+  #backToTop .progress {
+    top: -3px;
+    left: -3px;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+.header-hidden {
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+/* ================= FOOTER ================= */
+footer {
+  background-color: #222;
+  color: #fff;
+  padding: 20px;
+}
+
+.footer-container {
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.social-links a img {
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  object-fit: contain;
+  transition: transform 0.3s;
+}
+
+.social-links a:hover img {
+  transform: scale(1.1);
+}
+
+.footer-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.footer-link {
+  color: #1e90ff;
+  text-decoration: none;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
+.designer {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #ccc;
+}
+
+/* Responsive Design */
+@media (min-width: 600px) {
+  .footer-container {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .social-links {
+    margin-bottom: 0;
+  }
+
+  .footer-info {
+    text-align: left;
+  }
+}
+
+/* คียเฟรมสำหรับการเลื่อนข้อความ */
+@keyframes scrollText {
+  0%,
+  10% {
+    transform: translateX(0);
+  }
+  90%,
+  100% {
+    transform: translateX(var(--scroll-distance));
+  }
+}
+
+/* Responsive */
+@media (max-width: 1300px) {
+  .container {
+    max-width: 1300px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .content_all_book {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .book-content .image img {
+    height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-section {
+    gap: 10px;
+  }
+
+  .btn-section {
+    flex-direction: column;
+  }
+
+  .btn {
+    font-size: 0.8rem;
+  }
+
+  .modal-info .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .modal-close {
+    align-self: flex-end;
+  }
+
+  /* ปรับขนาดของชื่อหนังสือให้เหมาะสมกับหน้าจอเล็ก */
+  .book-title {
+    font-size: 0.9rem;
+  }
+}
+
+/* =========== SIDEBAR ========== */
+.menu_navigator {
+  width: 100%;
+  max-width: 19%;
+  min-height: 100vh;
+  display: flex;
+  font-size: 0.95rem;
+  padding-right: 1rem;
+  border-right: 1px solid #e0e0e0;
+
+  .sb_ul {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 1rem;
+
+    li {
+      list-style: none;
+    }
+  }
+}
+
+.menu_navigator .sb_ul .group_li {
+  .group_title {
+    color: #1f2328;
+  }
+
+  .group_li_01 {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: #757575;
+    border: 1px solid transparent;
+    padding: 0.55rem 1rem;
+    border-radius: 5px;
+
+    transition: background-color 0.3s ease, color 0.3s ease,
+      border-color 0.3s ease;
+
+    &:hover {
+      color: #0969da;
+      border: 1px solid #0969da;
+    }
+
+    &.active {
+      color: #ffffff;
+      border: 1px solid #0969da;
+      background-color: #0969da;
+    }
+  }
+}
+
+.menu_navigator .group_li_01 {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 0.3rem;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  color: #444;
+
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.menu_navigator .group_li_01:hover {
+  background-color: #f0f4ff;
+  color: #0969da;
+}
+
+.menu_navigator .group_li_01.active {
+  background-color: #0969da;
+  color: #fff;
+}
+
+.menu_navigator .group_li_01.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background-color: #0969da;
+  border-radius: 4px;
+  animation: slide-in-left 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .menu_navigator {
+    max-width: 70px;
+    padding-right: 0;
+    padding: 0 1rem;
+  }
+
+  .group_title {
+    display: none;
+  }
+
+  .group_li_01 {
+    justify-content: center;
+    padding: 0.6rem 0.5rem;
+
+    .text {
+      display: none;
+    }
+  }
+}
+
+/* =========== BREADCRUMB ========== */
+.breadcumb a,
+.breadcumb-link {
+  color: var(--text-light);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s;
+}
+
+.breadcumb a:hover,
+.breadcumb-link:hover {
+  color: var(--primary-color);
+}
+
+.breadcumb-arrow {
+  background-color: #f7fafc;
+  border: 1px solid #cbd5e0;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.breadcumb-arrow:hover {
+  background-color: #e2e8f0;
+}
+
+.breadcumb-separator {
+  color: var(--text-light);
+}
+
+/* ===== BREADCRUMB BASE ===== */
+.breadcumb {
+  padding: 0.7em 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #333;
+  gap: 10px;
+}
+
+/* ===== ICON BACK BUTTON ===== */
+.breadcumb-arrow {
+  color: #888;
+  margin-right: 8px;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.breadcumb-arrow:hover {
+  color: #000;
+  transform: scale(1.1);
+}
+
+/* ===== SLASH SEPARATOR ===== */
+.breadcumb-separator {
+  color: #aaa;
+  font-size: 14px;
+  user-select: none;
+}
+
+/* =========== FOOTER ========== */
+
+/* =========== ALERT ========== */
+.alert-container {
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+}
+
+/* Alert Box */
+.alert {
+  position: relative;
+  padding: 15px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  min-width: 280px;
+  max-width: 400px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  opacity: 0;
+  /* 🟢 เริ่มต้นซ่อน */
+  transform: translateY(-10px);
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+/* Success Alert */
+.alert.success {
+  background: #eafaf1;
+  color: #2d8659;
+  border-left: 4px solid #2d8659;
+}
+
+/* Error Alert */
+.alert.error {
+  background: #fdecea;
+  color: #d9534f;
+  border-left: 4px solid #d9534f;
+}
+
+/* Close Button */
+.alert-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Fade In Effect */
+.alert.fade-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Fade Out Effect */
+/* Fade Out Effect */
+.alert.fade-out {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+}

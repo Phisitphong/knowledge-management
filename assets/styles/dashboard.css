@@ -150,7 +150,7 @@
   font-size: 1rem;
   color: #1f2937;
   margin-bottom: 1rem;
-  font-weight: 500;
+  
 }
 
 .stats_header i {
@@ -461,7 +461,7 @@
   padding: 12px;
   border-bottom: 1px solid #e2e8f0;
   color: #64748b;
-  font-weight: 500;
+  
 }
 
 .stats-table td {
@@ -555,7 +555,7 @@
 
 .book-title1 {
   color: #1e3a8a;
-  font-weight: 500;
+  
 }
 
 .book-author {
@@ -569,7 +569,7 @@
   padding: 2px 8px;
   border-radius: 12px;
   font-size: 12px;
-  font-weight: 500;
+  
 }
 
 .badge.green {
@@ -612,14 +612,6 @@
 
 .action-btn:hover {
   background-color: #f1f5f9;
-}
-
-.pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 20px;
-  border-top: 1px solid #e2e8f0;
 }
 
 .page-info {
