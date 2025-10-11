@@ -44,7 +44,7 @@
         <div class="filter-input">
             <label for="searchInput">ค้นหา</label>
             <div class="filter-search">
-                <input id="searchInput" type="search" name="s" placeholder="ชื่อหนังสือ"
+                <input id="searchInput" type="search" name="s" placeholder="ชื่อ - นามสกุลผู้ดูแลระบบ"
                     value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
                 <button type="submit">
                     <i class="fa-solid fa-search"></i>
@@ -74,7 +74,7 @@
             </select>
         </div>
         <div class="filter-actions">
-            <button type="button" class="reset" onclick="window.location.href='/logs-books';">
+            <button type="button" class="reset" onclick="window.location.href='/logs-auth';">
                 <i class="fas fa-undo"></i> ล้างค่า
             </button>
         </div>
@@ -130,25 +130,28 @@
                     <tr>
                         <td colspan="5" class="logs__empty">
                             <i class="fas fa-circle-exclamation"></i>
-                            <p class="not__found__text">ไม่พบประวัติการจัดการ</p>
+                            <p class="not__found__text"><span class="bold">ไม่พบประวัติการเข้าสู่ระบบ</span class="bold"></p>
                         </td>
                     </tr>
                 <?php endif; ?>
             </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="5" class="logs__footer">
-                        <!-- แสดงข้อมูลจำนวนหน้า -->
-                        <?php if ($data['totalPages'] > 1): ?>
-                            <span class="pagination-info">
-                                หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
-                            </span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-            </tfoot>
+            <?php if (!empty($logs)): ?>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="logs__footer">
+                            <!-- แสดงข้อมูลจำนวนหน้า -->
+                            <?php if ($data['totalPages'] > 1): ?>
+                                <span class="pagination-info">
+                                    หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
+                                </span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                </tfoot>
+            <?php endif; ?>
         </table>
     </div>
+
     <!-- Pagination -->
     <?php if ($data['totalPages'] > 1): ?>
         <div class="pagination">

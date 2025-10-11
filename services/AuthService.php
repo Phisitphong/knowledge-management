@@ -86,7 +86,7 @@ class AuthService
         // 6. สำเร็จ
         $this->logService->logAuthAction([
             'user_id' => $user['user_id'],
-            'action' => 'login_success',
+            'action' => 'login',
             'status' => 'SUCCESS',
             'message' => 'เข้าสู่ระบบสำเร็จ',
             'username' => $username

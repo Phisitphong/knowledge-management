@@ -59,7 +59,7 @@ $pageDescription = $pageDescription ?? 'จัดการระบบหลั�
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/addBook.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/form-user.css">
     <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/detailsUser.css">
-    <!-- <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/logs.css"> -->
+    <link rel="stylesheet" href="<?= BASE_URL; ?>/assets/styles/logs.css">
 </head>
 
 <body>
