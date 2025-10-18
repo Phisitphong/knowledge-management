@@ -36,16 +36,16 @@ class LogsController
     }
 
     // ฟังก์ชันสำหรับเรียกดู Log_Users
-    public function getPaginatedUserLogs($page = 1, $search = null, $action = null, $status = null)
+    public function getPaginatedUserLogs($page = 1, $search = null, $action = null, $startDate = null, $endDate = null)
     {
         $limit = 2; // จำนวนรายการต่อหน้า
         $offset = ($page - 1) * $limit;
 
         // ดึงรายการ log พร้อมตัวกรอง
-        $logs = $this->logModel->getPaginatedUserLogs($limit, $offset, $search, $action, $status);
+        $logs = $this->logModel->getPaginatedUserLogs($page, $search, $action, $startDate, $endDate);
 
         // นับจำนวน log ทั้งหมด (ใช้กรองเหมือนกัน)
-        $total = $this->logModel->countUserLogs($search, $action, $status);
+        $total = $this->logModel->countUserLogs($search, $action, $startDate, $endDate);
 
         // คำนวณจำนวนหน้าทั้งหมด
         $totalPages = ceil($total / $limit);
@@ -65,7 +65,7 @@ class LogsController
     // ฟังก์ชันสำหรับเรียกดู Log_Auth
     public function getPaginatedAuthLogs($page = 1, $search = null, $action = null, $status = null)
     {
-        $limit = 2; // จำนวนรายการต่อหน้า
+        $limit = 20; // จำนวนรายการต่อหน้า
         $offset = ($page - 1) * $limit;
 
         // ดึงรายการ log พร้อมตัวกรอง

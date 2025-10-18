@@ -43,9 +43,11 @@
     <form id="logFilterForm" class="filter-form">
         <div class="filter-input">
             <label for="searchInput">ค้นหา</label>
-            <div class="filter-search">
-                <input id="searchInput" type="search" name="s" placeholder="ชื่อ - นามสกุลผู้ดูแลระบบ"
-                    value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
+            <div class="filterSearch">
+                <div class="filter-search">
+                    <input id="searchInput" type="search" name="s" placeholder="ชื่อ - นามสกุลผู้ดูแลระบบ"
+                        value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
+                </div>
                 <button type="submit">
                     <i class="fa-solid fa-search"></i>
                 </button>
@@ -130,7 +132,8 @@
                     <tr>
                         <td colspan="5" class="logs__empty">
                             <i class="fas fa-circle-exclamation"></i>
-                            <p class="not__found__text"><span class="bold">ไม่พบประวัติการเข้าสู่ระบบ</span class="bold"></p>
+                            <p class="not__found__text"><span class="bold">ไม่พบประวัติการเข้าสู่ระบบ</span class="bold">
+                            </p>
                         </td>
                     </tr>
                 <?php endif; ?>
@@ -140,11 +143,9 @@
                     <tr>
                         <td colspan="5" class="logs__footer">
                             <!-- แสดงข้อมูลจำนวนหน้า -->
-                            <?php if ($data['totalPages'] > 1): ?>
-                                <span class="pagination-info">
-                                    หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
-                                </span>
-                            <?php endif; ?>
+                            <span class="pagination-info">
+                                หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
+                            </span>
                         </td>
                     </tr>
                 </tfoot>

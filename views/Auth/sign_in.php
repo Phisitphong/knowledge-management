@@ -82,6 +82,15 @@ $imgLogo2 = "assets/icons/sarabun-navy.png";
                     </div>
                 </form>
             </div>
+
+            <!-- กลับหน้าหลัก -->
+            <div class="back-to-home">
+                <a href="<?= BASE_URL; ?>" class="btn-back-home">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>กลับหน้าหลัก</span>
+                </a>
+                </div>
+                
         </div>
     </main>
 

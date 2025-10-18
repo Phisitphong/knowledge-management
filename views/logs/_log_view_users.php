@@ -8,7 +8,7 @@
         </div>
     </div> -->
 
-<div class="log__container">
+<div class="log-container">
 
     <!-- ======== Breadcrumb ============= -->
     <div class="breadcrumb">
@@ -19,11 +19,7 @@
 
     <!-- ======== Filters ============= -->
     <div class="filters">
-
-        <?php
-
-        // รับค่าจาก $data ที่ส่งมาจาก Controller ผ่าน Log-template.php
-        
+        <?php     
         // รับค่าจาก $data ที่ส่งมาจาก Controller ผ่าน Log-template.php
         $startDate = $data['startDate'] ?? ($_GET['start_date'] ?? '');
         $endDate = $data['endDate'] ?? ($_GET['end_date'] ?? '');
@@ -33,24 +29,28 @@
         // เรียก Controller พร้อมพารามิเตอร์
         $controller = new LogsController($db);
 
-        $data = $controller->getPaginatedBookLogs($page, $search, $action, $startDate, $endDate);
+        $data = $controller->getPaginatedUserLogs($page, $search, $action, $startDate, $endDate);
 
         // **เพิ่มบรรทัดนี้เพื่อกำหนดตัวแปร $logs ให้ถูกต้อง**
         $logs = $data['logs'] ?? [];
 
         ?>
 
-        <form id="logFilterForm" class="search-filter-form">
-            <div class="filter-bar">
-                <div class="filter-labels">
-                    <input type="search" name="s" placeholder="ชื่อหนังสือ หรือ ผู้ดูแล"
-                        value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" class="filter-input" />
-                    <button type="submit" class="styled-search-button">
+        <form id="logFilterForm" class="filter-form">
+            <div class="filter-input">
+                <label for="searchInput">ค้นหา</label>
+                <div class="filter-search">
+                    <input id="searchInput" type="search" name="s" placeholder="ชื่อหนังสือ"
+                        value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
+                    <button type="submit">
                         <i class="fa-solid fa-search"></i>
                     </button>
                 </div>
+            </div>
 
-                <select name="action" class="filter-select auto-submit">
+            <div class="filter-input">
+                <label for="actionSelect">ประเภทการดำเนินการ</label>
+                <select id="actionSelect" name="action" class="auto-submit">
                     <option value="">ทั้งหมด</option>
                     <option value="create" <?= ($_GET['action'] ?? '') === 'create' ? 'selected' : '' ?>>เพิ่มหนังสือ
                     </option>
@@ -58,51 +58,59 @@
                     </option>
                     <option value="delete" <?= ($_GET['action'] ?? '') === 'delete' ? 'selected' : '' ?>>ลบหนังสือ</option>
                 </select>
-
-                <div class="filter-group">
-                    <label class="filter-label">วันที่เริ่มต้น</label>
-                    <input type="date" class="filter-input auto-submit" id="dateFilter" name="start_date"
-                        value="<?= htmlspecialchars($startDate ?? '') ?>">
-                </div>
-
-                <div class="filter-group">
-                    <label class="filter-label">วันที่สิ้นสุด</label>
-                    <input type="date" class="filter-input auto-submit" id="endDateFilter" name="end_date"
-                        value="<?= htmlspecialchars($endDate ?? '') ?>">
-                </div>
             </div>
-            <!-- ปุ่ม Reset -->
-            <button type="button" class="reset-button" onclick="window.location.href='/logs-books';">
-                <i class="fas fa-undo"></i> ล้างค่า
 
-            </button>
+            <div class="filter-input">
+                <label for="startDateInput">วันเริ่มต้น</label>
+                <input id="startDateInput" type="date" name="start_date" class="auto-submit"
+                    value="<?= htmlspecialchars($startDate ?? '') ?>">
+            </div>
+            <div class="filter-input">
+                <label for="endDateInput">วันสิ้นสุด</label>
+                <input id="endDateInput" type="date" name="end_date" class="auto-submit"
+                    value="<?= htmlspecialchars($endDate ?? '') ?>">
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" class="reset" onclick="window.location.href='/logs-books';">
+                    <i class="fas fa-undo"></i> ล้างค่า
+                </button>
+            </div>
         </form>
-
     </div>
 
-    <?php if (!empty($displayLog)): ?>
-        <div class="log__header">
-            <h2><span class="bold"><?= $headerTable; ?></span></h2>
-            <p class="log__count"><span class="bold"><?= count($displayLog); ?></span> รายการ</p>
-        </div>
-    <?php endif; ?>
+    <!-- ======= TABLE ============= -->
     <div class="table__log">
+        <?php if (!empty($logs)): ?>
+            <div class="log__header">
+                <span class="bold"><?= $headerTable; ?></span>
+                <p class="log__count"><span class="bold"><?= count($logs); ?></span> รายการ</p>
+            </div>
+        <?php endif; ?>
+
         <table class="table">
             <thead class="table__log__header">
                 <tr>
                     <th class="bold">วันที่/เวลา</th>
                     <th class="bold">ผู้ดูแลระบบ</th>
                     <th class="bold">การดำเนินการ</th>
-                    <th class="bold">เป้าหมาย</th>
-                    <th class="bold">สถานะ</th>
-                    <th class="bold more"></th>
+                    <th class="bold">ข้อมูลการดำเนินการ</th>
+                    <th class="bold">รายละเอียดการเปลี่ยนแปลง</th>
                 </tr>
             </thead>
-            <tbody>
-                <?php if (!empty($displayLog)): ?>
-                    <?php foreach ($displayLog as $index => $log):
-                        $oldData = json_decode($log['log_details'], true);
+            <tbody id="logTableBody">
+                <?php if (!empty($logs)): ?>
+                    <?php foreach ($logs as $index => $log):
                         $newData = json_decode($log['log_newdetails'], true);
+                        $oldData = json_decode($log['log_details'], true);
+
+                        // ถ้า $newData มี key 'new_data' → ดึงออกมาให้เหลือ flat
+                        if (isset($newData['new_data'])) {
+                            $newData = $newData['new_data'];
+                        }
+                        if (isset($oldData['old_data'])) {
+                            $oldData = $oldData['old_data'];
+                        }
                         $hasChanges = strtoupper($log['log_action']) === 'UPDATE' && !empty($oldData) && !empty($newData);
                         $uniqueId = 'log-' . ($log['log_id'] ?? $index);
                         ?>
@@ -112,7 +120,12 @@
                                 <span class="log-time"><?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?></span>
                             </td>
                             <td>
-                                <?= htmlspecialchars($log['action_by']); ?>
+                                <div class="admin-info">
+                                    <div class="admin-name">
+                                        <?= htmlspecialchars($log['action_by'] ?? 'ไม่ระบุ') ?>
+                                    </div>
+                                </div>
+                            </td>
                             </td>
                             <td>
                                 <?= match (strtoupper($log['log_action'])) {
@@ -123,21 +136,32 @@
                                 }; ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($newData['title'] ?? $oldData['title'] ?? '') ?>
-                                <?= htmlspecialchars($newData['firstname'] ?? $oldData['firstname'] ?? '') ?>
-                                <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
-                            </td>
-                            <td>
-                                <?= strtoupper($log['log_status']) === 'SUCCESS' ?
-                                    '<span class="status status-success">สำเร็จ</span>' :
-                                    '<span class="status status-failed">ล้มเหลว</span>'; ?>
+                                <div class="book-info">
+                                    <div>
+                                        <?= htmlspecialchars($newData['username'] ?? $oldData['book_name'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['title'] ?? $oldData['pages'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['firstname'] ?? $oldData['fiscal_year'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['lastname'] ?? $oldData['fiscal_year'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['status'] ?? $oldData['fiscal_year'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['urole'] ?? $oldData['fiscal_year'] ?? '') ?>
+                                    </div>
+                                    <div class="book-details">
+                                        <div class="book-meta">
+                                            <span class="book-pages">จำนวนหน้า:
+                                                <?= htmlspecialchars($newData['pages'] ?? $oldData['pages'] ?? '') ?>
+                                                หน้า</span>
+                                            <span class="book-year">ปีงบประมาณ:
+                                                <?= htmlspecialchars($newData['fiscal_year'] ?? $oldData['fiscal_year'] ?? '') ?></span>
+                                        </div>
+                                    </div>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($hasChanges): ?>
-                                    <span class="toggle-log-btn" onclick="toggleLogChanges('<?= $uniqueId ?>')">
+                                    <button class="toggle-log-btn" onclick="toggleLogChanges('<?= $uniqueId ?>')">
                                         <i class="fas fa-chevron-down toggle-icon" id="icon-<?= $uniqueId ?>"></i>
-                                        <span>รายละเอียด</span>
-                                    </span>
+                                        <span>ดูรายละเอียดการเปลี่ยนแปลง</span>
+                                    </button>
                                 <?php else: ?>
                                     <span class="no-details">-</span>
                                 <?php endif; ?>
@@ -150,9 +174,10 @@
                                     <div class="log-details-inner" id="inner-<?= $uniqueId ?>">
                                         <div class="log-details-content">
                                             <div class="details-header">
-                                                <h4 class="bold"><?= $headerChange; ?></h4>
+                                                <h4><?= $headerChange ?? 'รายละเอียดการเปลี่ยนแปลง'; ?></h4>
                                             </div>
-                                            <div class="changes-list">
+                                            <div class="changes-details"></div>
+                                            <ul class="changes-list">
                                                 <?php
                                                 $hasValidChanges = false;
                                                 foreach ($oldData as $key => $oldValue):
@@ -167,29 +192,30 @@
                                                     $hasValidChanges = true;
                                                     $label = $keyLabels[$key] ?? ucfirst($key);
                                                     ?>
+
                                                     <div class="change-item">
                                                         <span class="change-field"><?= htmlspecialchars($label) ?>:</span>
                                                         <?php if ($key === 'password'): ?>
-                                                            <div class="change-value">
+                                                            <li class="change-value">
                                                                 <span class="change-status">รหัสผ่านถูกเปลี่ยนเป็น</span>
                                                                 <span class="change-new">"<?= htmlspecialchars($newData[$key]) ?>"</span>
-                                                            </div>
+                                                            </li>
                                                         <?php elseif ($key === 'urole'): ?>
                                                             <?php
                                                             $oldRole = intval($oldValue) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
                                                             $newRole = intval($newData[$key]) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป';
                                                             ?>
-                                                            <div class="change-value">
+                                                            <li class="change-value">
                                                                 <span class="change-old">"<?= htmlspecialchars($oldRole) ?>"</span>
                                                                 <span class="change-arrow">→</span>
                                                                 <span class="change-new">"<?= htmlspecialchars($newRole) ?>"</span>
-                                                            </div>
+                                                            </li>
                                                         <?php else: ?>
-                                                            <div class="change-value">
+                                                            <li class="change-value">
                                                                 <span class="change-old">"<?= htmlspecialchars($oldValue) ?>"</span>
                                                                 <span class="change-arrow">→</span>
                                                                 <span class="change-new">"<?= htmlspecialchars($newData[$key]) ?>"</span>
-                                                            </div>
+                                                            </li>
                                                         <?php endif; ?>
                                                     </div>
                                                 <?php endforeach; ?>
@@ -200,7 +226,7 @@
                                                         <span>ไม่พบการเปลี่ยนแปลงข้อมูล</span>
                                                     </div>
                                                 <?php endif; ?>
-                                            </div>
+                                            </ul>
                                         </div>
                                     </div>
                                 </td>
@@ -216,69 +242,65 @@
                     </tr>
                 <?php endif; ?>
             </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="logs__footer">
+                        <!-- แสดงข้อมูลจำนวนหน้า -->
+                        <?php if ($data['totalPages'] > 1): ?>
+                            <span class="pagination-info">
+                                หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
+                            </span>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            </tfoot>
         </table>
     </div>
 </div>
 
-<div class="pagination">
-    <button class="pagination-btn" id="prevBtn" onclick="changePage(-1)">← ก่อนหน้า</button>
-    <span class="pagination-info" id="pageInfo">หน้า 1 จาก 10</span>
-    <button class="pagination-btn" id="nextBtn" onclick="changePage(1)">ถัดไป →</button>
-</div>
+<?php
+// ✅ สร้าง query string รวมค่ากรองที่ไม่ว่าง
+$queryParams = [];
 
+if (!empty($data['search'])) {
+    $queryParams['s'] = $data['search'];
+}
+if (!empty($data['action'])) {
+    $queryParams['action'] = $data['action'];
+}
+if (!empty($data['status'])) {
+    $queryParams['status'] = $data['status'];
+}
 
+$queryString = http_build_query($queryParams);
+$querySuffix = $queryString ? '?' . $queryString : '';
+?>
 
-<!-- <td>
-    <?php if (strpos($_SERVER['REQUEST_URI'], "/logs-books") !== false): ?>
-        <?= $detail_01; ?>: <?= htmlspecialchars($newData['pages'] ?? $oldData['pages'] ?? '-') ?> หน้า,
-        <?= $detail_02; ?>: <?= htmlspecialchars($newData['category'] ?? $oldData['category'] ?? '-') ?>,
-        <?= $detail_03; ?>: <?= htmlspecialchars($newData['department'] ?? $oldData['department'] ?? '-') ?>
-        <?php if (!empty($detail_04)): ?>
-            , <?= $detail_04; ?>:
-            <?= htmlspecialchars($newData['fiscal_year'] ?? $oldData['fiscal_year'] ?? '-') ?>
+<!-- ✅ Pagination -->
+<?php if ($data['totalPages'] > 1): ?>
+    <div class="pagination">
+
+        <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
+        <?php if ($data['currentPage'] > 1): ?>
+            <a class="pagination-btn" href="/logs-books/1<?= $querySuffix ?>">&laquo;</a>
+            <a class="pagination-btn" href="/logs-books/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
         <?php endif; ?>
-    <?php else: ?>
-        <?= $detail_01; ?>:
-        <?= intval($newData['urole'] ?? $oldData['urole'] ?? 0) === 1 ? 'ผู้ดูแลขั้นสูง' : 'ผู้ดูแลทั่วไป' ?>,
-        <?= $detail_02; ?>: <?= FullDate($log['log_date']); ?>,
-        <?= $detail_03; ?>: <?= date('H:i:s', strtotime($log['log_date'] ?? '')) ?>
-    <?php endif; ?>
-</td> -->
 
-<!-- <script>
-    function toggleLogChanges() {
-        const allLogs = document.querySelectorAll('.log-changes');
-        const allButtons = document.querySelectorAll('.toggle-log-btn');
-        // const targetLog = button.nextElementSibling;
-        // const isOpen = targetLog.classList.contains("show");
+        <!-- ลูปสร้างเลขหน้า -->
+        <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
+            <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
+            <a href="/logs-books/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
+                <?= $i ?>
+            </a>
+        <?php endfor; ?>
 
-        // const detailsRow = document.getElementById('details-' + uniqueId);
-        // const icon = document.getElementById('icon-' + uniqueId);
-
-        allLogs.classList.add('show');
-        icon.classList.add('rotated');
-
-        // ปิดทั้งหมดก่อน
-        allLogs.forEach(log => log.classList.remove("show"));
-        allButtons.forEach(btn => {
-            btn.classList.remove("active");
-            const icon = btn.querySelector('.toggle-icon');
-            const text = btn.querySelector('.toggle-text');
-            if (icon) icon.style.transform = "rotate(0deg)";
-            if (text) text.textContent = "ดูรายละเอียดการเปลี่ยนแปลง";
-        });
-
-        // เปิดเฉพาะตัวที่คลิก (ถ้ายังไม่เปิด)
-        if (!isOpen) {
-            targetLog.classList.add("show");
-            button.classList.add("active");
-            const icon = button.querySelector('.toggle-icon');
-            const text = button.querySelector('.toggle-text');
-            if (icon) icon.style.transform = "rotate(180deg)";
-            if (text) text.textContent = "ซ่อนรายละเอียด";
-        }
-    }
-</script> -->
+        <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
+        <?php if ($data['currentPage'] < $data['totalPages']): ?>
+            <a class="pagination-btn" href="/logs-books/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
+            <a class="pagination-btn" href="/logs-books/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
 
 <script>
     function toggleLogChanges(uniqueId) {
@@ -288,7 +310,7 @@
 
         const row = document.getElementById('details-' + uniqueId);
         const inner = document.getElementById('inner-' + uniqueId);
-        const button = document.querySelector(`span[onclick="toggleLogChanges('${uniqueId}')"]`);
+        const button = document.querySelector(`button[onclick="toggleLogChanges('${uniqueId}')"]`);
         const icon = document.getElementById('icon-' + uniqueId);
         const text = button.querySelector('span');
 
@@ -302,7 +324,7 @@
             const icon = btn.querySelector('.toggle-icon');
             const text = btn.querySelector('span');
             if (icon) icon.style.transform = 'rotate(0deg)';
-            if (text) text.textContent = 'รายละเอียด';
+            if (text) text.textContent = 'ดูรายละเอียดการเปลี่ยนแปลง';
         });
 
         // เปิดแถวที่คลิก
@@ -317,87 +339,34 @@
             if (text) text.textContent = 'ซ่อนรายละเอียด';
         }
     }
-</script>
 
-<!-- <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // เปิด-ปิด Modal
-        const moreFilterModal = document.getElementById('moreFilterModal');
-        const openMoreFilterBtn = document.getElementById('openMoreFilter');
-        const closeMoreFilterBtn = document.getElementById('closeMoreFilter');
+    // ฟังก์ชันสำหรับ redirect เมื่อเปลี่ยนค่าใน select
+    function redirectWithCleanQuery() {
+        const form = document.getElementById('logFilterForm');
+        const params = new URLSearchParams();
 
-        openMoreFilterBtn.addEventListener('click', function () {
-            moreFilterModal.classList.add('active');
-        });
+        const s = form.querySelector('input[name="s"]').value.trim();
+        const action = form.querySelector('select[name="action"]').value.trim();
+        const startDate = form.querySelector('input[name="start_date"]').value.trim();
+        const endDate = form.querySelector('input[name="end_date"]').value.trim();
 
-        closeMoreFilterBtn.addEventListener('click', function () {
-            moreFilterModal.classList.remove('active');
-        });
+        if (s) params.append('s', s);
+        if (action) params.append('action', action);
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
 
-        // ปิด modal เมื่อคลิกพื้นหลัง
-        window.addEventListener('click', function (event) {
-            if (event.target === moreFilterModal) {
-                moreFilterModal.classList.remove('active');
-            }
-        });
+        const queryString = params.toString();
+        const newUrl = '/logs-books' + (queryString ? '?' + queryString : '');
+        window.location.href = newUrl;
+    }
 
-        // ปุ่มค้นหาและรีเซ็ต
-        const searchBtn = document.getElementById('searchBtn');
-        const resetBtn = document.getElementById('resetBtn');
-
-        searchBtn.addEventListener('click', function () {
-            // ทำการค้นหาและปิด modal
-            moreFilterModal.classList.remove('active');
-
-            // จำลองการเพิ่ม filter tag
-            addFilterTag();
-        });
-
-        resetBtn.addEventListener('click', function () {
-            // รีเซ็ตค่าใน input fields
-            document.getElementById('searchTitle').value = '';
-            document.getElementById('searchAuthor').value = '';
-            document.getElementById('searchCategory').value = '';
-            document.getElementById('searchYear').value = '';
-        });
-
-        // ลบ filter tag
-        const removeBtns = document.querySelectorAll('.filter-tag .remove');
-        removeBtns.forEach(btn => {
-            btn.addEventListener('click', function () {
-                this.parentElement.remove();
-            });
-        });
-
-        // จำลองการเพิ่ม filter tag
-        function addFilterTag() {
-            const title = document.getElementById('searchTitle').value;
-            if (!title) return;
-
-            const filters = document.querySelector('.active-filters');
-            const newTag = document.createElement('div');
-            newTag.classList.add('filter-tag');
-            newTag.innerHTML = `ชื่อ: ${title} <span class="remove">×</span>`;
-
-            filters.appendChild(newTag);
-
-            // เพิ่ม event listener สำหรับการลบ tag
-            const removeBtn = newTag.querySelector('.remove');
-            removeBtn.addEventListener('click', function () {
-                newTag.remove();
-            });
-        }
-
-        // // เพิ่มการเลือก InputFilter
-        // const filterLinks = document.querySelectorAll('.inputFilter a');
-        // filterLinks.forEach(link => {
-        //     link.addEventListener('click', function(e) {
-        //         // ลบ class active จากทุกลิงก์
-        //         filterLinks.forEach(l => l.classList.remove('active'));
-
-        //         // เพิ่ม class active ให้กับลิงก์ที่คลิก
-        //         this.classList.add('active');
-        //     });
-        // });
+    document.querySelectorAll('.auto-submit').forEach(el => {
+        el.addEventListener('change', redirectWithCleanQuery);
     });
-</script> -->
+
+    // กรณีต้องการให้ปุ่ม Search ส่งด้วย
+    document.getElementById('logFilterForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        redirectWithCleanQuery();
+    });
+</script>

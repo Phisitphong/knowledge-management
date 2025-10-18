@@ -115,113 +115,6 @@ if (isset($id)) {
                 </div>
 
                 <!-- ================================
-     CSS (Custom Select Style)
-     ================================ -->
-                <style>
-                    .form-group {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 6px;
-                        font-family: "Sarabun", sans-serif;
-                        width: 280px;
-                    }
-
-                    .form-group label {
-                        font-size: 14px;
-                        font-weight: 500;
-                        color: #333;
-                    }
-
-                    .custom-select {
-                        position: relative;
-                        user-select: none;
-                    }
-
-                    .select-trigger {
-                        padding: 10px 14px;
-                        border: 1px solid #ddd;
-                        border-radius: 10px;
-                        background: #fff;
-                        cursor: pointer;
-                        font-size: 14px;
-                        color: #333;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        transition: border 0.2s ease, box-shadow 0.2s ease;
-                    }
-
-                    .select-trigger::after {
-                        content: "▾";
-                        /* ลูกศร */
-                        font-size: 14px;
-                        color: #666;
-                    }
-
-                    .select-trigger.active {
-                        border-color: #007aff;
-                        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
-                    }
-
-                    .options {
-                        position: absolute;
-                        top: calc(100% + 4px);
-                        left: 0;
-                        right: 0;
-                        background: #fff;
-                        border: 1px solid #ddd;
-                        border-radius: 10px;
-                        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-                        max-height: 220px;
-                        overflow-y: auto;
-                        display: none;
-                        z-index: 100;
-                        animation: fadeIn 0.15s ease-in-out;
-                    }
-
-                    .option,
-                    .optgroup {
-                        padding: 10px 14px;
-                        font-size: 14px;
-                    }
-
-                    .option {
-                        cursor: pointer;
-                        transition: background 0.2s;
-                    }
-
-                    .option:hover {
-                        background: #f5f5f5;
-                    }
-
-                    .option.selected {
-                        background: #eaf3ff;
-                        font-weight: 600;
-                        color: #007aff;
-                    }
-
-                    .optgroup {
-                        font-weight: bold;
-                        font-size: 13px;
-                        color: #666;
-                        background: #fafafa;
-                        cursor: default;
-                    }
-
-                    @keyframes fadeIn {
-                        from {
-                            opacity: 0;
-                            transform: translateY(-5px);
-                        }
-
-                        to {
-                            opacity: 1;
-                            transform: translateY(0);
-                        }
-                    }
-                </style>
-
-                <!-- ================================
      JavaScript (Custom Select Logic)
      ================================ -->
                 <script>
@@ -300,14 +193,18 @@ if (isset($id)) {
             </div>
             <div class="radio-group">
                 <label>
-                    <input type="radio" name="urole" value="1" <?= ($userData['urole'] ?? '') === '1' ? 'checked' : '' ?>>
-                    <span class="radio-title">ผู้ดูแลระบบเต็มรูปแบบ</span>
-                    <small>จัดการทุกอย่างในระบบได้</small>
+                    <div class="radio-select"><input type="radio" name="urole" value="1" <?= ($userData['urole'] ?? '') === '1' ? 'checked' : '' ?>></div>
+                    <div class="radio-desciption">
+                        <span class="radio-title">ผู้ดูแลระบบเต็มรูปแบบ</span>
+                        <small>จัดการทุกอย่างในระบบได้</small>
+                    </div>
                 </label>
                 <label>
-                    <input type="radio" name="urole" value="2" <?= ($userData['urole'] ?? '') === '2' ? 'checked' : '' ?>>
-                    <span class="radio-title">ผู้ดูแลเฉพาะหมวดหนังสือ</span>
-                    <small>จัดการเฉพาะข้อมูลหนังสือ</small>
+                    <div class="radio-select"><input type="radio" name="urole" value="2" <?= ($userData['urole'] ?? '') === '2' ? 'checked' : '' ?>></div>
+                    <div class="radio-desciption">
+                        <span class="radio-title">ผู้ดูแลเฉพาะหมวดหนังสือ</span>
+                        <small>จัดการเฉพาะข้อมูลหนังสือ</small>
+                    </div>
                 </label>
             </div>
         </section>
@@ -320,14 +217,20 @@ if (isset($id)) {
             </div>
             <div class="radio-group">
                 <label>
-                    <input type="radio" name="status" value="1" <?= ($userData['status'] ?? '') === '1' ? 'checked' : '' ?>>
-                    <span class="radio-title">พร้อมใช้งาน</span>
-                    <small>เข้าสู่ระบบและจัดการได้</small>
+                    <div class="radio-select"><input type="radio" name="status" value="1" <?= ($userData['status'] ?? '') === '1' ? 'checked' : '' ?>></div>
+                    <div class="radio-desciption">
+                        <span class="radio-title">พร้อมใช้งาน</span>
+                        <small>เข้าสู่ระบบและจัดการได้</small>
+                    </div>
                 </label>
                 <label>
-                    <input type="radio" name="status" value="2" <?= ($userData['status'] ?? '') === '2' ? 'checked' : '' ?>>
-                    <span class="radio-title">ระงับบัญชี</span>
-                    <small>ไม่สามารถเข้าสู่ระบบ</small>
+                    <div class="radio-select">
+                        <input type="radio" name="status" value="2" <?= ($userData['status'] ?? '') === '2' ? 'checked' : '' ?>>
+                    </div>
+                    <div class="radio-desciption">
+                        <span class="radio-title">ระงับบัญชี</span>
+                        <small>ไม่สามารถเข้าสู่ระบบ</small>
+                    </div>
                 </label>
             </div>
         </section>

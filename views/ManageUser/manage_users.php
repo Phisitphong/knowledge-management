@@ -174,39 +174,36 @@ $headerTable = 'รายชื่อผู้ดูแลระบบ';
                 </tr>
             </tfoot>
         </table>
-
-        <!-- Pagination -->
-        <?php if ($data['totalPages'] > 1): ?>
-            <div class="pagination">
-
-                <?php
-                $queryParams = [];
-                $queryString = http_build_query($queryParams);
-                $querySuffix = $queryString ? '?' . $queryString : '';
-                ?>
-
-                <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
-                <?php if ($data['currentPage'] > 1): ?>
-                    <a class="pagination-btn" href="/manage-users/1<?= $querySuffix ?>">&laquo;</a>
-                    <a class="pagination-btn"
-                        href="/manage-users/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
-                <?php endif; ?>
-
-                <!-- ลูปสร้างเลขหน้า -->
-                <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
-                    <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
-                    <a href="/manage-users/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
-                        <?= $i ?>
-                    </a>
-                <?php endfor; ?>
-
-                <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
-                <?php if ($data['currentPage'] < $data['totalPages']): ?>
-                    <a class="pagination-btn"
-                        href="/manage-users/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
-                    <a class="pagination-btn" href="/manage-users/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
-                <?php endif; ?>
-            </div>
-        <?php endif; ?>
     </div>
+    <!-- Pagination -->
+    <?php if ($data['totalPages'] > 1): ?>
+        <div class="pagination">
+
+            <?php
+            $queryParams = [];
+            $queryString = http_build_query($queryParams);
+            $querySuffix = $queryString ? '?' . $queryString : '';
+            ?>
+
+            <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
+            <?php if ($data['currentPage'] > 1): ?>
+                <a class="pagination-btn" href="/manage-users/1<?= $querySuffix ?>">&laquo;</a>
+                <a class="pagination-btn" href="/manage-users/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
+            <?php endif; ?>
+
+            <!-- ลูปสร้างเลขหน้า -->
+            <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
+                <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
+                <a href="/manage-users/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
+                    <?= $i ?>
+                </a>
+            <?php endfor; ?>
+
+            <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
+            <?php if ($data['currentPage'] < $data['totalPages']): ?>
+                <a class="pagination-btn" href="/manage-users/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
+                <a class="pagination-btn" href="/manage-users/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 </div>
