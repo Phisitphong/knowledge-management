@@ -13,7 +13,7 @@ class LogsController
     // ฟังก์ชันสำหรับเรียกดู Log_Books
     public function getPaginatedBookLogs($page = 1, $search = null, $action = null, $startDate = null, $endDate = null)
     {
-        $limit = 2;
+        $limit = 20;
         $offset = ($page - 1) * $limit;
 
         // ส่งพารามิเตอร์วันที่เพิ่มไปด้วย
@@ -38,14 +38,14 @@ class LogsController
     // ฟังก์ชันสำหรับเรียกดู Log_Users
     public function getPaginatedUserLogs($page = 1, $search = null, $action = null, $startDate = null, $endDate = null)
     {
-        $limit = 2; // จำนวนรายการต่อหน้า
+        $limit = 20; // จำนวนรายการต่อหน้า
         $offset = ($page - 1) * $limit;
 
         // ดึงรายการ log พร้อมตัวกรอง
-        $logs = $this->logModel->getPaginatedUserLogs($page, $search, $action, $startDate, $endDate);
+        $logs = $this->logModel->getPaginatedUserLogs($limit, $offset, $search, $action);
 
         // นับจำนวน log ทั้งหมด (ใช้กรองเหมือนกัน)
-        $total = $this->logModel->countUserLogs($search, $action, $startDate, $endDate);
+        $total = $this->logModel->countUserLogs($search, $action);
 
         // คำนวณจำนวนหน้าทั้งหมด
         $totalPages = ceil($total / $limit);
@@ -57,8 +57,7 @@ class LogsController
             'totalPages' => $totalPages,
             'totalRecords' => $total,
             'search' => $search,
-            'action' => $action,
-            'status' => $status
+            'action' => $action
         ];
     }
 
@@ -74,6 +73,9 @@ class LogsController
         // นับจำนวน log ทั้งหมด (ใช้กรองเหมือนกัน)
         $total = $this->logModel->countAuthLogs($search, $action, $status);
 
+        // ✅ ดึงจำนวนทั้งหมด (ไม่จำกัดหน้า)
+        $totalLogs = $this->logModel->countAuthLogs($search, $action, $status);
+
         // คำนวณจำนวนหน้าทั้งหมด
         $totalPages = ceil($total / $limit);
 
@@ -83,6 +85,7 @@ class LogsController
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'totalRecords' => $total,
+            'total' => $totalLogs,
             'search' => $search,
             'action' => $action,
             'status' => $status

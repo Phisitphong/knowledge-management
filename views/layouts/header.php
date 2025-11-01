@@ -23,7 +23,7 @@
                     </span>
                     <i class="fa-solid fa-right-from-bracket sign-out"></i>
                 </div>
-                
+
             </div>
 
             <!-- โมดัลออกจากระบบ -->
@@ -45,24 +45,7 @@
     </nav>
 </header>
 
-<!-- สคริปต์สำหรับการเปิด/ปิดเมนูและโมดัล รวมถึงปุ่มกลับขึ้นบน -->
 <script>
-    // User Dropdown
-    const userInfo = document.querySelector('.userInfo');
-    const dropdownMenu = document.getElementById('dropdownMenu');
-
-    if (userInfo && dropdownMenu) {
-        userInfo.addEventListener('click', () => {
-            dropdownMenu.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!userInfo.contains(e.target) && !dropdownMenu.contains(e.target)) {
-                dropdownMenu.classList.add('hidden');
-            }
-        });
-    }
-
     // เปิด/ปิดเมนูแบบแฮมเบอร์เกอร์
     const hamburger = document.querySelector('.hamburger');
     const mymenu = document.getElementById('mymenu');

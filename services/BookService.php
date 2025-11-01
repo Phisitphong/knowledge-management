@@ -25,12 +25,11 @@ class BookService
     // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
     public function getPaginatedBooks($page = 1, $search = null, $category = null, $department = null, $fiscal_year = null)
     {
-        $limit = 5;
+        $limit = 20;
         $offset = ($page - 1) * $limit;
 
-        $books = $this->bookModel->getPaginatedBooks($limit, $offset, $search, $category, $department, $fiscal_year);
-        
-        $total = $this->bookModel->countBooks($search, $category, $department, $fiscal_year);
+        $books = $this->bookModel->getPaginatedBooksUser($limit, $offset, $search, $category);
+        $total = $this->bookModel->countBooksUser($search, $category);
         $totalPages = ceil($total / $limit);
 
         return [
@@ -39,30 +38,8 @@ class BookService
             'totalPages' => $totalPages,
             'totalRecords' => $total,
             'search' => $search,
-            'category' => $category,
-            'department' => $department,
-            'fiscal_year' => $fiscal_year,
+            'category' => $category
         ];
-    }
-
-    public function getBooksBySearch($search)
-    {
-        return $this->bookModel->getBooksBySearch($search);
-    }
-
-    public function getBooksByCategory($category)
-    {
-        return $this->bookModel->getBooksByCategory($category);
-    }
-
-    public function getBooksBySearchNCategories($category = null, $search = null)
-    {
-        return match (true) {
-            $category && $search => $this->bookModel->getBooksBySearchNCategories($category, $search),
-            $category => $this->bookModel->getBooksByCategory($category),
-            $search => $this->bookModel->getBooksBySearch($search),
-            default => $this->bookModel->getBooks()
-        };
     }
 
     public function createBook($data, $files)
@@ -180,36 +157,13 @@ class BookService
         ) && !empty($data['book_name']) && !empty($files['pdf']['name']);
     }
 
-    public function addCount($bookID)
+    public function incrementViewsByFile($pdfFile, $book_id)
     {
-        return $this->bookModel->updateStats($bookID);
+        return $this->bookModel->incrementViewsByFile($pdfFile, $book_id);
     }
 
-    public function addDownload($file_id)
+    public function incrementDownloadsByFile($pdfFile, $book_id)
     {
-        return $this->bookModel->updateDownloads($file_id);
-    }
-
-    public function downloadPDF($file_id)
-    {
-        $file_path = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/" . $file_id;
-
-        if (!file_exists($file_path)) {
-            echo "ไม่พบไฟล์: " . $file_path;
-            exit;
-        }
-
-        $this->addDownload($file_id);
-
-        header("Content-Type: application/pdf");
-        header("Content-Disposition: attachment; filename=\"" . basename($file_id) . "\"");
-        header("X-Content-Type-Options: nosniff");
-        header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
-        header("Pragma: no-cache");
-        header("Expires: 0");
-        header("Connection: close");
-
-        readfile($file_path);
-        exit;
+        return $this->bookModel->incrementDownloadsByFile($pdfFile, $book_id);
     }
 }

@@ -7,27 +7,33 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/autoload.php';
 class AdminController extends Controller
 {
 
-    // private function render($viewPath, $data = [])
-    // {
-    //     loadView('admin', $viewPath, $data);
-    // }
+    private AuthService $authService;
+    private UserService $userService;
+    private BookService $bookService;
+    private BreadcrumbService $breadcrumbService;
+    private DashboardService $dashboardService;
 
-    private $authService;
-    private $userService;
-    private $bookService;
-    private $breadcrumbService;
-
-    public function __construct(AuthService $auth_service, UserService $userService, BookService $bookService, BreadcrumbService $breadcrumbService)
-    {
-        $this->authService = $auth_service;
+    public function __construct(
+        AuthService $authService,
+        UserService $userService,
+        BookService $bookService,
+        BreadcrumbService $breadcrumbService,
+        DashboardService $dashboardService
+    ) {
+        $this->authService = $authService;
         $this->userService = $userService;
         $this->bookService = $bookService;
         $this->breadcrumbService = $breadcrumbService;
+        $this->dashboardService = $dashboardService;
     }
 
     public function dashboard()
     {
-        $this->viewAdmin('admin/dashboard', ['pageTitle' => 'หน้าแรกผู้ดูแลระบบ']);
+        $stats = $this->dashboardService->getDashboardStats();
+        $this->viewAdmin('admin/dashboard', [
+            'pageTitle' => 'หน้าแรกผู้ดูแลระบบ',
+            'stats' => $stats
+        ]);
     }
 
     public function manageBooks($page = 1)
@@ -107,15 +113,6 @@ class AdminController extends Controller
             'breadcrumbData' => $breadcrumbData
         ]);
     }
-
-    // public function editUser()
-    // {
-    //     $request = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    //     $parts = explode('/', trim($request, '/'));
-    //     $id = $parts[count($parts) - 1]; // สมมุติว่า id อยู่ท้ายสุด เช่น /edit/42367
-
-    //     $this->viewAdmin('ManageUser/EditUser', ['id' => $id, 'pageTitle' => 'แก้ไขผู้ใช้']);
-    // }
 
     public function editUser($id)
     {

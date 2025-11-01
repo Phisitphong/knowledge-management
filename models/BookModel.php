@@ -69,6 +69,61 @@ class BookModel
     }
 
     // ฟังก์ชันดึงข้อมูลหนังสือแบบแบ่งหน้า
+    public function getPaginatedBooksUser($limit, $offset, $search = null, $category = null)
+    {
+        $query = "SELECT * FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        if ($search) {
+            $query .= " AND book_name LIKE :search";
+            $params[':search'] = '%' . $search . '%';
+        }
+        if ($category) {
+            $query .= " AND category = :category";
+            $params[':category'] = $category;
+        }
+
+        $query .= " ORDER BY published DESC LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->conn->prepare($query);
+
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+
+        $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // นับจำนวนหนังสือทั้งหมด (ใช้กับการแบ่งหน้า)
+    public function countBooksUser($search = null, $category = null)
+    {
+        $query = "SELECT COUNT(*) as total FROM " . $this->table . " WHERE 1=1";
+        $params = [];
+
+        if ($search) {
+            $query .= " AND book_name LIKE :search";
+            $params[':search'] = '%' . $search . '%';
+        }
+        if ($category) {
+            $query .= " AND category = :category";
+            $params[':category'] = $category;
+        }
+
+        $stmt = $this->conn->prepare($query);
+        foreach ($params as $key => &$val) {
+            $stmt->bindParam($key, $val);
+        }
+
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? (int) $result['total'] : 0;
+    }
+
+    // ฟังก์ชันดึงข้อมูลหนังสือแบบแบ่งหน้า
     public function getPaginatedBooks($limit, $offset, $search = null, $category = null, $department = null, $fiscal_year = null)
     {
         $query = "SELECT * FROM " . $this->table . " WHERE 1=1";
@@ -442,52 +497,20 @@ class BookModel
         return true; // ถ้าไฟล์ไม่มีอยู่แล้ว ก็ถือว่าไม่มีข้อผิดพลาด
     }
 
-    // อัปเดตจำนวนการดูหนังสือ
-    public function updateStats($bookID)
+    public function incrementViewsByFile($pdfFile, $book_id)
     {
-        $query = "UPDATE " . $this->table . " SET views = views + 1 WHERE id = :id";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $bookID, PDO::PARAM_INT);
+        $stmt = $this->conn->prepare("UPDATE books SET views = views + 1 WHERE book_id = :book_id");
+        $stmt->bindValue(':book_id', $book_id, PDO::PARAM_STR);
         return $stmt->execute();
     }
 
-    // อัปเดตจำนวนการดาวน์โหลด
-    public function updateDownloads($file_id)
+    // BookModel
+    public function incrementDownloadsByFile($pdfFile, $book_id)
     {
-        $query = "UPDATE " . $this->table . " SET downloads = downloads + 1 WHERE pdfFile = :id";
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $file_id, PDO::PARAM_INT);
-        return $stmt->execute();
+        $stmt = $this->conn->prepare("UPDATE books SET downloads = downloads + 1 WHERE book_id = :book_id");
+        $stmt->bindValue(':book_id', $book_id, PDO::PARAM_STR);
+        $res = $stmt->execute();
+        var_dump($res, $stmt->rowCount()); // ดูว่ามี row ถูกอัปเดตหรือไม่
+        return $res;
     }
 }
-
-
-// อัปเดตข้อมูลหนังสือ
-// public function updateBook($id, $dataBook)
-// {
-//     // if (!$this->validateData($data)) {
-//     //     return false;
-//     // }
-
-//     // $uploadPaths = $this->uploadFiles($files);
-//     // if (!$uploadPaths) {
-//     //     return false;
-//     // }
-
-//     // if ($this->isDuplicateFile($uploadPaths['img'], $uploadPaths['pdf'])) {
-//     //     $_SESSION['error'] = "ไฟล์ซ้ำกับข้อมูลในระบบ";
-//     //     return false;
-//     // }
-
-//     // return $this->updateBook($id, $data, $uploadPaths);
-//     return $this->updateBook($id, $dataBook);
-// }
-
-// private function isDuplicateFile($imgName, $pdfName)
-// {
-//     $stmt = $this->conn->prepare("SELECT id FROM " . $this->table . " WHERE img = :img OR pdfFile = :pdfFile");
-//     $stmt->bindParam(":img", $imgName);
-//     $stmt->bindParam(":pdfFile", $pdfName);
-//     $stmt->execute();
-//     return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
-// }

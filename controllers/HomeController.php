@@ -18,7 +18,7 @@ class HomeController
         $this->breadcrumbService = $breadcrumbService;
     }
 
-    public function index()
+    public function index($page = 1)
     {
         // ตรวจสอบสิทธิ์
         if (isset($_SESSION['adminLogin'])) {
@@ -35,6 +35,7 @@ class HomeController
         $breadcrumbData = $this->breadcrumbService->getBreadcrumbData();
 
         // ประเภทหนังสือตาม URL
+        $search = ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchForm'])) ? $_GET['searchForm'] : null;
         $category = null;
         $uri = $_SERVER['REQUEST_URI'];
         if (strpos($uri, '/sarabun') !== false) {
@@ -45,31 +46,25 @@ class HomeController
             $category = 'งานพิมพ์';
         }
 
-        // ค้นหา
-        $search = ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['search'])) ? $_GET['search'] : null;
-
         // ดึงหนังสือ
-        $books = $this->bookService->getBooksBySearchNCategories($category, $search);
+        $booksData = $this->bookService->getPaginatedBooks($page, $search, $category);
 
         // ส่งข้อมูลไป view
         loadView('main', 'home/-home', [
-            'books' => $books,
+            'books' => $booksData['books'],
             'category' => $category,
             'search' => $search,
+            'page' => $page,
             'pageTitle' => 'คลังความรู้ กรมสารบรรณทหารเรือ',
-            'breadcrumbData' => $breadcrumbData
+            'breadcrumbData' => $breadcrumbData,
+            'currentPage' => $booksData['currentPage'],
+            'totalPages' => $booksData['totalPages']
         ]);
     }
 
     public function viewBook($id)
     {
         $book = $this->bookService->getBookById($id);
-
-        // if (!$book) {
-        //     // ถ้าไม่เจอหนังสือก็ redirect กลับหน้าหลัก
-        //     redirect('/dashboard');
-        //     exit;
-        // }
 
         // สร้าง breadcrumb data แบบง่าย
         $breadcrumbData = [
@@ -123,7 +118,7 @@ class HomeController
         // เรียก logout
         $authController->logout();
     }
-    public function viewPDF($file_id)
+    public function viewPDF($file_id, $book_id = null)
     {
         // decode URL (ถ้ามี %20 หรือ encoding อื่น ๆ)
         $file_name = urldecode($file_id);
@@ -140,6 +135,9 @@ class HomeController
             echo "ไม่พบไฟล์: " . $file_path;
             exit;
         }
+
+        $this->bookService->incrementViewsByFile($file_id, $book_id);
+
 
         $filename = $file_name . '.pdf';
 

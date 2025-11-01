@@ -282,3 +282,29 @@
 .footer-developers span {
   color: #0969da;
 }
+
+/* ====================
+  back-to-home 
+  ===================== */
+.back-to-home {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-size: 14px;
+
+  .btn-back-home {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #2563eb;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5em;
+    transition: all 0.3s ease;
+
+    &:hover {
+      color: #1d4ed8;
+      background-color: #e0e7ff;
+    }
+  }
+}

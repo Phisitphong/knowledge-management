@@ -101,8 +101,22 @@
     }
   }
 }
+
+.form__subheader {
+  margin-bottom: 1rem;
+
+  h4 {
+    font-size: 1.2rem;
+    margin-bottom: 0.2rem;
+    color: #333;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: #666;
+  }
+}
 label {
-  
   color: #555;
   margin-bottom: 8px;
   font-size: 0.9rem;
@@ -230,7 +244,6 @@ textarea {
 }
 
 .file-name {
-  
   color: #333;
   margin-bottom: 4px;
   font-size: 0.9rem;
@@ -251,7 +264,7 @@ textarea {
   padding: 8px 16px;
   cursor: pointer;
   font-size: 0.85rem;
-  
+
   transition: background-color 0.2s ease;
 }
 
@@ -309,7 +322,7 @@ textarea {
   background: #f0f0f0;
   border-radius: 6px;
   color: #666;
-  
+
   font-size: 0.9rem;
 }
 
@@ -331,7 +344,7 @@ textarea {
   border-radius: 6px;
   padding: 14px 32px;
   font-size: 1rem;
-  
+
   cursor: pointer;
   transition: background-color 0.2s ease;
   display: block;
@@ -583,21 +596,6 @@ select:focus {
   }
 }
 
-.form__group:nth-child(2) {
-  animation-delay: 0.1s;
-}
-
-.form__group:nth-child(3) {
-  animation-delay: 0.2s;
-}
-
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .form__label {
   font-size: 0.9rem;
   color: #1d1d1f;
@@ -624,6 +622,11 @@ select:focus {
   border-color: #007aff;
   background-color: #ffffff;
   outline: none;
+}
+
+.bookname{
+  width: 100%;
+  font-weight: 600;
 }
 
 .form__actions {
@@ -850,5 +853,3 @@ select:focus {
     padding: 20px;
   }
 }
-
-

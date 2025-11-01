@@ -15,7 +15,7 @@ function getBreadcrumbPaths(array $customMap = []): array
         '/manage-users' => 'รายการสมาชิก',
         '/manage-users/add' => 'เพิ่มสมาชิก',
         '/logs-books' => 'ประวัติการจัดการหนังสือ',
-        '/logs-users' => 'ประวัติการใช้งาน',
+        '/logs-users' => 'ประวัติการจัดการสมาชิก',
         '/logs-auth' => 'ประวัติการเข้าสู่ระบบ',
     ];
 

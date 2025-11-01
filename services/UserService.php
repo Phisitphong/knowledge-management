@@ -19,20 +19,24 @@ class UserService
             return false;
 
         // พยายาม log แต่ไม่บล็อก process ถ้า log พัง
-        $this->logService->logUserAction([
-            'user_id' => $user_id,
-            'action_by' => $data['action_by'] ?? null,
-            'action' => 'CREATE',
-            'old_data' => null,
-            'new_data' => $data, // ต้องเป็น new_data
-            'message' => 'User created successfully'
-        ]);
+        try {
+            $this->logService->logUserAction([
+                'user_id' => $user_id,
+                'action_by' => $data['action_by'] ?? 0, // default ถ้าไม่มี
+                'action' => 'CREATE',
+                'old_data' => null,
+                'new_data' => $data,
+                'message' => 'User created successfully',
+            ]);
+        } catch (Exception $e) {
+            error_log("Log error: " . $e->getMessage());
+        }
 
         return true;
     }
 
     // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
-    public function getPaginatedUser($page = 1, $search = null, $category = null)
+    public function getPaginatedUser($page = 1, $search = null, $type = null, $status = null)
     {
         $page = (int) $page;
         if ($page < 1)
@@ -41,8 +45,22 @@ class UserService
         $limit = 2;
         $offset = ($page - 1) * $limit;
 
-        $users = $this->userModel->getPaginatedUsers($limit, $offset, $search);
-        $total = $this->userModel->countUsers($search);
+        // ✅ แปลงค่า type (จาก URL → DB)
+        $typeMapping = [
+            'full' => 1, // บัญชีเต็มรูปแบบ
+            'limit' => 2, // บัญชีจำกัดสิทธิ์
+        ];
+        $role = $typeMapping[$type] ?? null; // ถ้าไม่มี match จะเป็น null
+
+        // ✅ แปลงค่า status (จาก URL → DB)
+        $statusMapping = [
+            'available' => 1,
+            'suspended' => 2,
+        ];
+        $statusValue = $statusMapping[$status] ?? null;
+
+        $users = $this->userModel->getPaginatedUsers($limit, $offset, $search, $role);
+        $total = $this->userModel->countUsers();
         $totalPages = ceil($total / $limit);
 
         return [
@@ -52,64 +70,6 @@ class UserService
             'totalRecords' => $total,
         ];
     }
-
-    // public function updateUserAndLog(int $id, array $data)
-    // {
-    //     $oldData = $this->userModel->getUserById($id);
-    //     if (!$oldData)
-    //         return false;
-
-    //     $this->userModel->updateUser($id, $data);
-
-    //     $this->logService->logUserAction([
-    //         'user_id' => $id,
-    //         'action_by' => $data['action_by'] ?? null,
-    //         'action' => 'UPDATE',
-    //         'old_data' => $oldData,
-    //         'new_data' => $data,
-    //         'message' => 'อัพเดตข้อมูลผู้ดูแลสำเร็จ'
-    //     ]);
-
-    //     $oldData = $userModel->findById($userId); // ดึงข้อมูลเก่าก่อนอัปเดต
-    //     $newData = $_POST; // ข้อมูลที่ส่งมาใหม่
-
-    //     $changed = [];
-    //     foreach ($newData as $key => $newValue) {
-    //         if (!isset($oldData[$key]))
-    //             continue;
-
-    //         if ($key === 'password') {
-    //             if (!empty($newValue)) {
-    //                 $changed[$key] = true; // ไม่เก็บค่า
-    //             }
-    //             continue;
-    //         }
-
-    //         if (strval($newValue) !== strval($oldData[$key])) {
-    //             $changed[$key] = [
-    //                 'old' => $oldData[$key],
-    //                 'new' => $newValue,
-    //             ];
-    //         }
-    //     }
-
-    //     if (!empty($changed)) {
-    //         $logData = [
-    //             'log_action' => 'UPDATE',
-    //             'log_details' => json_encode(array_intersect_key($oldData, $changed)),
-    //             'log_newdetails' => json_encode(array_intersect_key($newData, $changed)),
-    //             'log_status' => 'SUCCESS',
-    //             'action_by' => $_SESSION['admin_fullname'],
-    //             'log_ip' => $_SERVER['REMOTE_ADDR'],
-    //             'table_name' => 'users',
-    //             'record_id' => $userId,
-    //         ];
-    //         $logModel->save($logData);
-    //     }
-
-
-    //     return true;
-    // }
 
     public function updateUserAndLog(int $id, array $data): bool
     {

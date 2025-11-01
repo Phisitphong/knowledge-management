@@ -98,3 +98,74 @@ $labels = $activeConfig['labels'];
 $details = $activeConfig['details'];
 
 include __DIR__ . '/_log_view_' . str_replace('logs-', '', $configKey) . '.php';
+
+?>
+
+<script>
+    function toggleLogChanges(uniqueId) {
+        const allRows = document.querySelectorAll('.log-changes');
+        const allButtons = document.querySelectorAll('.toggle-log-btn');
+        const allInners = document.querySelectorAll('.log-details-inner');
+
+        const row = document.getElementById('details-' + uniqueId);
+        const inner = document.getElementById('inner-' + uniqueId);
+        const button = document.querySelector(`button[onclick="toggleLogChanges('${uniqueId}')"]`);
+        const icon = document.getElementById('icon-' + uniqueId);
+        const text = button.querySelector('span');
+
+        const isOpen = inner.classList.contains('show');
+
+        // ปิดทั้งหมดก่อน
+        allInners.forEach(innerEl => innerEl.classList.remove('show'));
+        allRows.forEach(rowEl => rowEl.classList.add('hidden'));
+        allButtons.forEach(btn => {
+            btn.classList.remove('active');
+            const icon = btn.querySelector('.toggle-icon');
+            const text = btn.querySelector('span');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+            if (text) text.textContent = 'ดูรายละเอียดการเปลี่ยนแปลง';
+        });
+
+        // เปิดแถวที่คลิก
+        if (!isOpen) {
+            row.classList.remove('hidden');
+            setTimeout(() => {
+                inner.classList.add('show');
+            }, 10);
+
+            button.classList.add('active');
+            if (icon) icon.style.transform = 'rotate(180deg)';
+            if (text) text.textContent = 'ซ่อนรายละเอียด';
+        }
+    }
+
+    // ฟังก์ชันสำหรับ redirect เมื่อเปลี่ยนค่าใน select
+    function redirectWithCleanQuery() {
+        const form = document.getElementById('logFilterForm');
+        const params = new URLSearchParams();
+
+        const s = form.querySelector('input[name="s"]').value.trim();
+        const action = form.querySelector('select[name="action"]').value.trim();
+        const startDate = form.querySelector('input[name="start_date"]').value.trim();
+        const endDate = form.querySelector('input[name="end_date"]').value.trim();
+
+        if (s) params.append('s', s);
+        if (action) params.append('action', action);
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+
+        const queryString = params.toString();
+        const newUrl = '/logs-books' + (queryString ? '?' + queryString : '');
+        window.location.href = newUrl;
+    }
+
+    document.querySelectorAll('.auto-submit').forEach(el => {
+        el.addEventListener('change', redirectWithCleanQuery);
+    });
+
+    // กรณีต้องการให้ปุ่ม Search ส่งด้วย
+    document.getElementById('logFilterForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        redirectWithCleanQuery();
+    });
+</script>

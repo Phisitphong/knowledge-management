@@ -4,9 +4,15 @@
             <i class="fas fa-arrow-left"></i>
         </a>
 
-        <a href="<?= BASE_URL; ?>/dashboard" class="breadcumb-separator">
-            <?= htmlspecialchars($breadcrumbData['breadcrumbMain'], ENT_QUOTES, 'UTF-8'); ?>
-        </a>
+        <?php if (isset($_SESSION['adminLogin'])): ?>
+            <a href="<?= BASE_URL; ?>/dashboard" class="breadcumb-separator">
+                <?= htmlspecialchars($breadcrumbData['breadcrumbMain'], ENT_QUOTES, 'UTF-8'); ?>
+            </a>
+        <?php else: ?>
+            <a href="<?= BASE_URL; ?>/" class="breadcumb-separator">
+                <?= htmlspecialchars($breadcrumbData['breadcrumbMain'], ENT_QUOTES, 'UTF-8'); ?>
+            </a>
+        <?php endif; ?>
 
         <?php if (empty($breadcrumbData['breadcrumbPaths'])): ?>
             <span class="breadcumb-link bold">

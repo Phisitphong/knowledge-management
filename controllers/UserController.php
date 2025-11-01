@@ -33,15 +33,14 @@ class UserController
     }
 
     // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
-    public function getPaginatedUser($page = 1, $search = null, $category = null)
+    public function getPaginatedUser($page = 1, $search = null, $type = null)
     {
         $page = (int) $page;
         if ($page < 1)
             $page = 1;
 
-        return $this->userService->getPaginatedUser($page, $search, $category);
+        return $this->userService->getPaginatedUser($page, $search, $type);
     }
-
 
     public function createUser($data)
     {

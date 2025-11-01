@@ -20,90 +20,71 @@
   --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.manageHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+.manage-section {
+  min-height: 100vh;
 
-  .button_add {
-    display: inline-flex;
+  .manage-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .manage-header {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    padding: 0.4rem 0.8rem;
-    border-radius: 5px;
-    background-color: #005df1;
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    margin-bottom: 1.5rem;
 
-    &:hover {
-      background-color: #003f8f;
+    .button_add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 5px;
+      background-color: #005df1;
+      color: #fff;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease;
+
+      &:hover {
+        background-color: #003f8f;
+      }
     }
   }
 }
 
-.CategoriesNSearch {
+.filters-section {
   display: flex;
-  justify-content: space-between;
+  gap: 1em;
   align-items: center;
 
-  .categories {
+  .categories-section {
     display: flex;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-
-    .categories-link {
+    flex-direction: column;
+    .categories {
       display: flex;
-      align-items: center;
-      gap: 0.3rem;
-      font-size: 0.875rem;
-      padding: 0.6em 0.8em;
-      text-decoration: none;
-      color: #333;
-      transition: background-color 0.3s, color 0.3s;
+      border: 1px solid #ddd;
+      border-radius: 5px;
 
-      &:hover,
-      &.active {
-        background-color: #f0f0f0;
-        color: #000;
+      .categories-link {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.875rem;
+        padding: 0.6em 0.8em;
+        text-decoration: none;
+        color: #333;
+        transition: background-color 0.3s, color 0.3s;
+
+        &:hover,
+        &.active {
+          background-color: #f0f0f0;
+          color: #000;
+        }
       }
-    }
-  }
-
-  .inputSearch {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0rem 1rem;
-    border: 1px solid #d1d9e0;
-    border-radius: 10px;
-
-    &:focus-within {
-      border-color: #007bff;
-    }
-
-    input {
-      padding: 0.7rem 1rem;
-      height: 100%;
-      outline: none;
-      font-size: 0.8rem;
-      border: none;
-    }
-  }
-
-  .inputSearch button {
-    cursor: pointer;
-    color: #59636e;
-    background-color: transparent;
-    border: none;
-    border-radius: 0.5rem;
-    padding: 0.5rem;
-
-    &:hover {
-      background-color: #f2f3f4; /* สีปุ่มเมื่อ hover */
     }
   }
 }
@@ -140,7 +121,7 @@
   gap: 0.5em;
 }
 
-.tr__header th {
+.tr-header th {
   padding: 0.5em 1em;
   text-align: left;
   border-bottom: 1px solid var(--grey-300);
@@ -157,13 +138,10 @@ tbody tr:hover {
 }
 
 td {
+  align-content: center;
   padding: 20px;
   animation: fadeInUp 0.5s forwards;
 }
-
-/* background-color: var(--button-primary-bgColor-active, var(--color-btn-primary-selected-bg));
-    box-shadow: var(--button-primary-shadow-selected, var(--color-btn-primary-selected-shadow));
-} */
 
 /* == Book Image and Name == */
 .book_title {
@@ -409,84 +387,65 @@ td {
 }
 
 /* === Status === */
-.badge-status {
-  font-size: 12px;
+/* ====== Action Tags ====== */
+.status-success {
+  background: #dcfce7;
+  color: #15803d;
+
+  &::before {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    content: "\f00c"; /* check icon */
+  }
+}
+
+.status-failed {
+  background: #fee2e2;
+  color: #b91c1c;
+
+  &::before {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    content: "\f057"; /* times-circle icon */
+  }
+}
+
+.log-login {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.log-logout {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.log-unknown {
+  background: #f3f4f6;
+  color: #374151;
 }
 
 .status-admin {
-  padding: 0.3em 1em;
-  border-radius: 5px;
   background-color: #ebf8ff;
   color: #2b6cb0;
 }
 
 .status-user {
-  padding: 0.3em 1em;
-  border-radius: 5px;
   background-color: #f0fff4;
   color: #2f855a;
 }
 
 .badge__publish,
 .status-online {
-  padding: 0.3em 1em;
-  border-radius: 5px;
   background-color: #d1fae5;
   color: #047857;
 }
 
 .badge__unpublish,
 .status-suspended {
-  padding: 0.3em 1em;
-  border-radius: 5px;
   background-color: #fef2e2;
   color: #d97706;
 }
-
-/* === Action Buttons === */
-
-/* === Dropdown Menu YouTube Style === */
-.dropdown_menu {
-  position: absolute;
-  display: none;
-  flex-direction: column;
-  align-items: start;
-  cursor: pointer;
-  background-color: #005df1;
-}
-
-/* .dropdown_menu {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 0.5rem;
-  background-color: #fff;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  min-width: 150px;
-} */
-
-/* .dropdown-item {
-  padding: 0.5rem 1rem;
-  color: #333;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.dropdown-item:hover {
-  background-color: #f2f2f2;
-}
-
-.dropdown-item.danger {
-  color: #e53935;
-} */
-
 /* ===============
     ALERT
     ============== */
@@ -534,6 +493,19 @@ td {
 
   /* Animation default state */
   animation: fadeIn 0.5s ease forwards;
+
+  .close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    padding: 0.3em 0.6em;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.2s;
+  }
 }
 
 /* Add fade out class */

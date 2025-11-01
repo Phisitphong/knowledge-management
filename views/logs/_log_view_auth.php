@@ -42,7 +42,7 @@
     <!-- ======== Filters ============= -->
     <form id="logFilterForm" class="filter-form">
         <div class="filter-input">
-            <label for="searchInput">ค้นหา</label>
+            <label for="searchInput" class="bold">ค้นหา</label>
             <div class="filterSearch">
                 <div class="filter-search">
                     <input id="searchInput" type="search" name="s" placeholder="ชื่อ - นามสกุลผู้ดูแลระบบ"
@@ -55,7 +55,7 @@
         </div>
 
         <div class="filter-input">
-            <label for="actionSelect">ประเภทการดำเนินการ</label>
+            <label for="actionSelect" class="bold">ประเภทการดำเนินการ</label>
             <select name="action" class="filter-select auto-submit">
                 <option value="">ทั้งหมด</option>
                 <option value="login" <?= ($_GET['action'] ?? '') === 'login' ? 'selected' : '' ?>>เข้าสู่ระบบ
@@ -66,7 +66,7 @@
         </div>
 
         <div class="filter-input">
-            <label for="actionSelect">ประเภทการดำเนินการ</label>
+            <label for="actionSelect" class="bold">ประเภทการดำเนินการ</label>
             <select name="status" class="filter-select auto-submit">
                 <option value="">ทั้งหมด</option>
                 <option value="success" <?= ($_GET['status'] ?? '') === 'success' ? 'selected' : '' ?>>สำเร็จ
@@ -87,7 +87,9 @@
         <?php if (!empty($logs)): ?>
             <div class="log__header">
                 <span class="bold"><?= $headerTable; ?></span>
-                <p class="log__count"><span class="bold"><?= count($logs); ?></span> รายการ</p>
+                <p class="log__count">
+                    <span class="bold"><?= $data['total'] ?? 0; ?></span> รายการทั้งหมด
+                </p>
             </div>
         <?php endif; ?>
         <table class="table">

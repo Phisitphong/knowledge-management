@@ -9,6 +9,8 @@ Router::get('/', [HomeController::class, 'index']);
 Router::get('/sarabun', [HomeController::class, 'index']);
 Router::get('/education', [HomeController::class, 'index']);
 Router::get('/printing', [HomeController::class, 'index']);
+Router::get('/{page:\d+}', [HomeController::class, 'index']);
+
 
 Router::get('/login', [HomeController::class, 'login']);
 Router::get('/logout', [HomeController::class, 'signout']);
@@ -20,8 +22,8 @@ Router::get('/share', [HomeController::class, 'share']);
  * ----------------------------
  */
 Router::get('/book/{id:\d+}', [HomeController::class, 'viewBook']);
-Router::get('/view-pdf/{file}.pdf', [HomeController::class, 'viewPDF']);
-Router::get('/download/{file}.pdf', [BookController::class, 'downloadPDF']);
+Router::get('/view-pdf/{file}.pdf/{book_id:\d+}', [HomeController::class, 'viewPDF']);
+Router::get('/download/{file}.pdf/{book_id:\d+}', [BookController::class, 'downloadPDF']);
 
 /**
  * ----------------------------
@@ -53,11 +55,15 @@ Router::get('/manage-books/printer', [AdminController::class, 'manageBooks']);
  * (เฉพาะเจาะจงก่อน)
  */
 Router::get('/manage-users/add', [AdminController::class, 'addUser']);
-Router::get('/manage-users/edit/{id:\d+}', [AdminController::class, 'editUser']);
 Router::get('/manage-users/view/{id:\d+}', [AdminController::class, 'viewUser']);
 
 // แล้วค่อย Dynamic
 Router::get('/manage-users', [AdminController::class, 'manageUsers']);
+Router::get('/manage-users/full', [AdminController::class, 'manageUsers']);
+Router::get('/manage-users/limit', [AdminController::class, 'manageUsers']);
+Router::get('/manage-users/available', [AdminController::class, 'manageUsers']);
+Router::get('/manage-users/suspended', [AdminController::class, 'manageUsers']);
+Router::get('/manage-users/edit/{id:\d+}', [AdminController::class, 'editUser']);
 Router::get('/manage-users/{page:\d+}', [AdminController::class, 'manageUsers']);
 
 /**
@@ -69,6 +75,7 @@ Router::get('/logs-books', [AdminController::class, 'logsBooks']);
 Router::get('/logs-books/{page:\d+}', [AdminController::class, 'logsBooks']);
 
 Router::get('/logs-users', [AdminController::class, 'logsUsers']);
+Router::get('/logs-users/{page:\d+}', [AdminController::class, 'logsAuth']);
 
 Router::get('/logs-auth', [AdminController::class, 'logsAuth']);
 Router::get('/logs-auth/{page:\d+}', [AdminController::class, 'logsAuth']);

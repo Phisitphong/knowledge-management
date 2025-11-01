@@ -74,17 +74,31 @@ class App
         $bookModel = new BookModel($db);
         $bookService = new BookService($bookModel, $logService);
 
+        $dashboardModel = new DashboardModel($db); // ถ้าใช้ DI แบบ Model รับ $db
+        $dashboardService = new DashboardService($dashboardModel);
+
+
         // ตรวจสอบว่า controller ไหนต้องการ dependencies
         if ($controllerName === 'HomeController') {
             return new HomeController($authService, $userService, $bookService, $breadcrumbService);
         }
 
         if ($controllerName === 'AdminController') {
-            return new AdminController($authService, $userService, $bookService, $breadcrumbService);
+            return new AdminController(
+                $authService,
+                $userService,
+                $bookService,
+                $breadcrumbService,
+                $dashboardService // เพิ่ม dependency
+            );
+        }
+
+
+        if ($controllerName === 'BookController') {
+            return new BookController($bookService);
         }
 
         // ถ้า controller อื่น ๆ ไม่ได้ต้องการ dependencies แบบนี้
         return new $controllerName();
     }
-
 }

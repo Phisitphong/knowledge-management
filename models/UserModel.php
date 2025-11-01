@@ -12,7 +12,7 @@ class UserModel
     }
 
     // ฟังก์ชันดึงข้อมูลหนังสือแบบแบ่งหน้า
-    public function getPaginatedUsers($limit, $offset, $search = null)
+    public function getPaginatedUsers($limit, $offset, $search = null, $type= null)
     {
         $query = "SELECT * FROM " . $this->table . " WHERE 1=1";
         $params = [];
@@ -20,6 +20,11 @@ class UserModel
         if ($search) {
             $query .= " AND firstname LIKE :search";
             $params[':search'] = '%' . $search . '%';
+        }
+
+        if ($type) {
+            $query .= " AND urole = :type";
+            $params[':type'] = $type;
         }
 
         $query .= " ORDER BY last_modified DESC LIMIT :limit OFFSET :offset";
@@ -36,7 +41,7 @@ class UserModel
     }
 
     // นับจำนวนหนังสือทั้งหมด (ใช้กับการแบ่งหน้า)
-    public function countUsers($search = null)
+    public function countUsers()
     {
         $query = "SELECT COUNT(*) as total FROM " . $this->table . " WHERE 1=1";
         $params = [];

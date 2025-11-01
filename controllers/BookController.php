@@ -40,15 +40,6 @@ class BookController
         return null; // หาก ID ไม่ถูกต้อง
     }
 
-    // ฟังก์ชันดึงข้อมูลหนังสือตาม ID
-    // public function getBookById($id)
-    // {
-    //     if (is_numeric($id)) {
-    //         return $this->bookService->getBookById($id);
-    //     }
-    //     return null; // หาก ID ไม่ถูกต้อง
-    // }
-
     // ฟังก์ชันดึงข้อมูลหนังสือจากการค้นหาและหมวดหมู่
     public function getPaginatedBooks($page = 1, $search = null, $category = null, $department = null, $fiscal_year = null)
     {
@@ -99,49 +90,62 @@ class BookController
     }
 
 
-    // // ฟังก์ชันเพิ่มจำนวนผู้เข้าชม
-    // public function addCount($bookID)
-    // {
-    //     return $this->model->updateStats($bookID);
-    // }
+    public function viewPDF($pdfFile)
+    {
+        // เพิ่มจำนวนผู้เข้าชม
+        $this->bookService->incrementViewsByFile($pdfFile);
 
-    // // ฟังก์ชันเพิ่มจำนวนยอดการดาวน์โหลด
-    // public function addDownload($file_id)
-    // {
-    //     return $this->model->updateDownloads($file_id);
-    // }
+        $filePath = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/" . $pdfFile;
 
-    // public function downloadPDF($file_id)
-    // {
-    //     // แปลง $file_id เป็นชื่อไฟล์จริงจาก Database (ถ้ามี)
-    //     $file_name = $file_id; // ชื่อไฟล์ที่ถูกต้อง
+        if (!file_exists($filePath)) {
+            echo "ไม่พบไฟล์ PDF";
+            exit;
+        }
 
-    //     // แก้ไขเส้นทางให้ถูกต้อง
-    //     $base_dir = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/";
+        // แสดงไฟล์ PDF ในแท็บใหม่
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: inline; filename="' . basename($pdfFile) . '"');
+        readfile($filePath);
+        exit;
+    }
 
-    //     // กำหนดเส้นทางไฟล์
-    //     $file_path = $base_dir . $file_name;
+    public function downloadPDF($file_id, $book_id)
+    {
+        $base_dir = $_SERVER['DOCUMENT_ROOT'] . "/assets/uploads/pdf/";
 
-    //     // ตรวจสอบว่าไฟล์มีอยู่จริงหรือไม่
-    //     if (!file_exists($file_path)) {
-    //         echo "ไม่พบไฟล์: " . $file_path;  // พิมพ์เส้นทางที่ตรวจสอบเพื่อดูว่าเส้นทางถูกต้อง
-    //         exit;
-    //     }
+        $possibleFiles = [
+            $base_dir . $file_id,
+            $base_dir . $file_id . '.pdf',
+            $base_dir . basename($file_id),
+        ];
 
-    //     // เพิ่มจำนวนดาวน์โหลด
-    //     $this->addDownload($file_id);
+        $file_path = null;
+        foreach ($possibleFiles as $path) {
+            if (file_exists($path)) {
+                $file_path = $path;
+                break;
+            }
+        }
 
-    //     // อ่านไฟล์และแสดงให้ผู้ใช้
-    //     header("Content-Type: application/pdf");
-    //     header("Content-Disposition: attachment; filename=\"" . basename($file_name) . "\"");
-    //     header("X-Content-Type-Options: nosniff");
-    //     header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
-    //     header("Pragma: no-cache");
-    //     header("Expires: 0");
-    //     header("Connection: close");
-    //     header("Accept-Ranges: none");
+        if (!$file_path) {
+            echo "❌ ไม่พบไฟล์: " . $base_dir . $file_id;
+            exit;
+        }
 
-    //     readfile($file_path);
-    //     exit;
-    // }
+        // ✅ เพิ่มจำนวนดาวน์โหลด
+        $this->bookService->incrementDownloadsByFile($file_id, $book_id);
+
+        // ส่งไฟล์ให้ดาวน์โหลด
+        header("Content-Type: application/pdf");
+        header("Content-Disposition: attachment; filename=\"" . basename($file_path) . "\"");
+        header("X-Content-Type-Options: nosniff");
+        header("Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0");
+        header("Pragma: no-cache");
+        header("Expires: 0");
+        header("Connection: close");
+        header("Accept-Ranges: none");
+
+        readfile($file_path);
+        exit;
+    }
 }

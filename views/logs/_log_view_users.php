@@ -1,14 +1,22 @@
-<!-- แสดงตัวกรองที่เลือก -->
-<!-- <div class="active-filters">
-        <div class="filter-tag">
-            หมวดหมู่: นวนิยาย <span class="remove">×</span>
-        </div>
-        <div class="filter-tag">
-            ปีที่พิมพ์: 2023 <span class="remove">×</span>
-        </div>
-    </div> -->
-
 <div class="log-container">
+
+    <?php
+    // ✅ สร้าง query string รวมค่ากรองที่ไม่ว่าง
+    $queryParams = [];
+
+    if (!empty($data['search'])) {
+        $queryParams['s'] = $data['search'];
+    }
+    if (!empty($data['action'])) {
+        $queryParams['action'] = $data['action'];
+    }
+    if (!empty($data['status'])) {
+        $queryParams['status'] = $data['status'];
+    }
+
+    $queryString = http_build_query($queryParams);
+    $querySuffix = $queryString ? '?' . $queryString : '';
+    ?>
 
     <!-- ======== Breadcrumb ============= -->
     <div class="breadcrumb">
@@ -19,7 +27,7 @@
 
     <!-- ======== Filters ============= -->
     <div class="filters">
-        <?php     
+        <?php
         // รับค่าจาก $data ที่ส่งมาจาก Controller ผ่าน Log-template.php
         $startDate = $data['startDate'] ?? ($_GET['start_date'] ?? '');
         $endDate = $data['endDate'] ?? ($_GET['end_date'] ?? '');
@@ -31,17 +39,18 @@
 
         $data = $controller->getPaginatedUserLogs($page, $search, $action, $startDate, $endDate);
 
-        // **เพิ่มบรรทัดนี้เพื่อกำหนดตัวแปร $logs ให้ถูกต้อง**
         $logs = $data['logs'] ?? [];
 
         ?>
 
         <form id="logFilterForm" class="filter-form">
             <div class="filter-input">
-                <label for="searchInput">ค้นหา</label>
-                <div class="filter-search">
-                    <input id="searchInput" type="search" name="s" placeholder="ชื่อหนังสือ"
-                        value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
+                <label for="searchInput" class="bold">ค้นหา</label>
+                <div class="filterSearch">
+                    <div class="filter-search">
+                        <input id="searchInput" type="search" name="s" placeholder="ชื่อ - นามสกุลผู้ดูแลระบบ"
+                            value="<?= htmlspecialchars($_GET['s'] ?? '') ?>" />
+                    </div>
                     <button type="submit">
                         <i class="fa-solid fa-search"></i>
                     </button>
@@ -49,24 +58,24 @@
             </div>
 
             <div class="filter-input">
-                <label for="actionSelect">ประเภทการดำเนินการ</label>
+                <label for="actionSelect" class="bold">ประเภทการดำเนินการ</label>
                 <select id="actionSelect" name="action" class="auto-submit">
                     <option value="">ทั้งหมด</option>
-                    <option value="create" <?= ($_GET['action'] ?? '') === 'create' ? 'selected' : '' ?>>เพิ่มหนังสือ
+                    <option value="create" <?= ($_GET['action'] ?? '') === 'create' ? 'selected' : '' ?>>สร้างบัญชี
                     </option>
-                    <option value="update" <?= ($_GET['action'] ?? '') === 'update' ? 'selected' : '' ?>>แก้ไขหนังสือ
+                    <option value="update" <?= ($_GET['action'] ?? '') === 'update' ? 'selected' : '' ?>>แก้ไขบัญชี
                     </option>
-                    <option value="delete" <?= ($_GET['action'] ?? '') === 'delete' ? 'selected' : '' ?>>ลบหนังสือ</option>
+                    <option value="delete" <?= ($_GET['action'] ?? '') === 'delete' ? 'selected' : '' ?>>ลบบัญชี</option>
                 </select>
             </div>
 
             <div class="filter-input">
-                <label for="startDateInput">วันเริ่มต้น</label>
+                <label for="startDateInput" class="bold">วันเริ่มต้น</label>
                 <input id="startDateInput" type="date" name="start_date" class="auto-submit"
                     value="<?= htmlspecialchars($startDate ?? '') ?>">
             </div>
             <div class="filter-input">
-                <label for="endDateInput">วันสิ้นสุด</label>
+                <label for="endDateInput" class="bold">วันสิ้นสุด</label>
                 <input id="endDateInput" type="date" name="end_date" class="auto-submit"
                     value="<?= htmlspecialchars($endDate ?? '') ?>">
             </div>
@@ -129,29 +138,24 @@
                             </td>
                             <td>
                                 <?= match (strtoupper($log['log_action'])) {
-                                    'CREATE' => '<span class="status status-create">สร้าง</span>',
-                                    'UPDATE' => '<span class="status status-update">อัปเดต</span>',
-                                    'DELETE' => '<span class="status status-delete">ลบ</span>',
+                                    'CREATE' => '<span class="status status-create">สร้างบัญชี</span>',
+                                    'UPDATE' => '<span class="status status-update">อัปเดตบัญชี</span>',
+                                    'DELETE' => '<span class="status status-delete">ลบบัญชี</span>',
                                     default => '<span class="status">' . htmlspecialchars($log['log_action']) . '</span>',
                                 }; ?>
                             </td>
                             <td>
                                 <div class="book-info">
                                     <div>
-                                        <?= htmlspecialchars($newData['username'] ?? $oldData['book_name'] ?? '') ?>
-                                        <?= htmlspecialchars($newData['title'] ?? $oldData['pages'] ?? '') ?>
-                                        <?= htmlspecialchars($newData['firstname'] ?? $oldData['fiscal_year'] ?? '') ?>
-                                        <?= htmlspecialchars($newData['lastname'] ?? $oldData['fiscal_year'] ?? '') ?>
-                                        <?= htmlspecialchars($newData['status'] ?? $oldData['fiscal_year'] ?? '') ?>
-                                        <?= htmlspecialchars($newData['urole'] ?? $oldData['fiscal_year'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['title'] ?? $oldData['title'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['firstname'] ?? $oldData['firstname'] ?? '') ?>
+                                        <?= htmlspecialchars($newData['lastname'] ?? $oldData['lastname'] ?? '') ?>
                                     </div>
                                     <div class="book-details">
                                         <div class="book-meta">
-                                            <span class="book-pages">จำนวนหน้า:
-                                                <?= htmlspecialchars($newData['pages'] ?? $oldData['pages'] ?? '') ?>
-                                                หน้า</span>
-                                            <span class="book-year">ปีงบประมาณ:
-                                                <?= htmlspecialchars($newData['fiscal_year'] ?? $oldData['fiscal_year'] ?? '') ?></span>
+                                            <span class="book-pages">username :
+                                                <?= htmlspecialchars($newData['username'] ?? $oldData['username'] ?? '') ?>
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -210,6 +214,16 @@
                                                                 <span class="change-arrow">→</span>
                                                                 <span class="change-new">"<?= htmlspecialchars($newRole) ?>"</span>
                                                             </li>
+                                                        <?php elseif ($key === 'status'): ?>
+                                                            <?php
+                                                            $oldRole = intval($oldValue) === 1 ? 'ใช้งาน' : 'ระงับ';
+                                                            $newRole = intval($newData[$key]) === 1 ? 'ใช้งาน' : 'ระงับ';
+                                                            ?>
+                                                            <li class="change-value">
+                                                                <span class="change-old">"<?= htmlspecialchars($oldRole) ?>"</span>
+                                                                <span class="change-arrow">→</span>
+                                                                <span class="change-new">"<?= htmlspecialchars($newRole) ?>"</span>
+                                                            </li>
                                                         <?php else: ?>
                                                             <li class="change-value">
                                                                 <span class="change-old">"<?= htmlspecialchars($oldValue) ?>"</span>
@@ -242,65 +256,59 @@
                     </tr>
                 <?php endif; ?>
             </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="5" class="logs__footer">
-                        <!-- แสดงข้อมูลจำนวนหน้า -->
-                        <?php if ($data['totalPages'] > 1): ?>
+            <?php if (!empty($logs)): ?>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="logs__footer">
+                            <!-- แสดงข้อมูลจำนวนหน้า -->
                             <span class="pagination-info">
                                 หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
                             </span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-            </tfoot>
+                        </td>
+                    </tr>
+                </tfoot>
+            <?php endif; ?>
         </table>
     </div>
+    <!-- Pagination -->
+    <?php if ($data['totalPages'] > 1): ?>
+        <div class="pagination">
+            <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
+            <?php if ($data['currentPage'] > 1): ?>
+                <a class="pagination-btn" href="/logs-users/1<?= $querySuffix ?>">&laquo;</a>
+                <a class="pagination-btn" href="/logs-users/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
+            <?php endif; ?>
+
+            <?php
+            $total = $data['totalPages'];
+            $current = $data['currentPage'];
+            $range = 2; // จำนวนหน้าที่จะแสดงซ้าย/ขวา
+            $ellipsisShownLeft = false;
+            $ellipsisShownRight = false;
+
+            for ($i = 1; $i <= $total; $i++) {
+                // เงื่อนไข: หน้าแรก/สุดท้าย หรืออยู่ในช่วงใกล้ currentPage
+                if ($i == 1 || $i == $total || ($i >= $current - $range && $i <= $current + $range)) {
+                    $isActive = ($i == $current) ? 'active' : 'pagination-btn';
+                    echo '<a class="' . $isActive . '" href="/logs-users/' . $i . $querySuffix . '">' . $i . '</a>';
+                } elseif ($i < $current - $range && !$ellipsisShownLeft && $i > 1) {
+                    echo '<span class="pagination-ellipsis">…</span>';
+                    $ellipsisShownLeft = true;
+                } elseif ($i > $current + $range && !$ellipsisShownRight && $i < $total) {
+                    echo '<span class="pagination-ellipsis">…</span>';
+                    $ellipsisShownRight = true;
+                }
+            }
+            ?>
+
+            <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
+            <?php if ($data['currentPage'] < $data['totalPages']): ?>
+                <a class="pagination-btn" href="/logs-users/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
+                <a class="pagination-btn" href="/logs-users/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 </div>
-
-<?php
-// ✅ สร้าง query string รวมค่ากรองที่ไม่ว่าง
-$queryParams = [];
-
-if (!empty($data['search'])) {
-    $queryParams['s'] = $data['search'];
-}
-if (!empty($data['action'])) {
-    $queryParams['action'] = $data['action'];
-}
-if (!empty($data['status'])) {
-    $queryParams['status'] = $data['status'];
-}
-
-$queryString = http_build_query($queryParams);
-$querySuffix = $queryString ? '?' . $queryString : '';
-?>
-
-<!-- ✅ Pagination -->
-<?php if ($data['totalPages'] > 1): ?>
-    <div class="pagination">
-
-        <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
-        <?php if ($data['currentPage'] > 1): ?>
-            <a class="pagination-btn" href="/logs-books/1<?= $querySuffix ?>">&laquo;</a>
-            <a class="pagination-btn" href="/logs-books/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
-        <?php endif; ?>
-
-        <!-- ลูปสร้างเลขหน้า -->
-        <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
-            <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
-            <a href="/logs-books/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
-                <?= $i ?>
-            </a>
-        <?php endfor; ?>
-
-        <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
-        <?php if ($data['currentPage'] < $data['totalPages']): ?>
-            <a class="pagination-btn" href="/logs-books/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
-            <a class="pagination-btn" href="/logs-books/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
-        <?php endif; ?>
-    </div>
-<?php endif; ?>
 
 <script>
     function toggleLogChanges(uniqueId) {

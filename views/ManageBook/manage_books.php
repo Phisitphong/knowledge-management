@@ -1,5 +1,4 @@
 <?php
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['book_id'])) {
         // กรณีแก้ไขข้อมูล
@@ -33,7 +32,6 @@ $data = $bookController->getPaginatedBooks($page, $search, $category);
 $books = $data['books'];
 // กำหนดหัวข้อของตาราง
 $headerTable = 'รายการหนังสือทั้งหมด';
-
 ?>
 
 <!-- Alert -->
@@ -56,9 +54,8 @@ $headerTable = 'รายการหนังสือทั้งหมด';
 <?php endif; ?>
 
 <!-- Main Content -->
-<section class="manageSection">
-    <!-- HEADER SECTON -->
-    <div class="manageHeader">
+<section class="manage-section">
+    <div class="manage-header">
         <?php
         include_once $_SERVER['DOCUMENT_ROOT'] . '/views/components/Breadcrumb.php';
         ?>
@@ -68,40 +65,42 @@ $headerTable = 'รายการหนังสือทั้งหมด';
     </div>
 
     <!-- Categories N Search -->
-    <div class="CategoriesNSearch">
+    <div class="filters-section">
         <?php $currentURL = $_SERVER['REQUEST_URI']; ?>
-        <!-- Categories -->
-        <div class="categories">
-            <a href="<?= BASE_URL; ?>/manage-books"
-                class="categories-link <?= ($currentURL == '/manage-books') ? 'active' : ''; ?>">
-                <i class="fas fa-list"></i> ทั้งหมด
-            </a>
-            <a href="<?= BASE_URL; ?>/manage-books/sarabun<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
-                class="categories-link <?= strpos($currentURL, '/manage-books/sarabun') !== false ? 'active' : ''; ?>">
-                <i class="fas fa-book"></i> สารบรรณ
-            </a>
-            <a href="<?= BASE_URL; ?>/manage-books/educate<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
-                class="categories-link <?= strpos($currentURL, '/manage-books/educate') !== false ? 'active' : ''; ?>">
-                <i class="fas fa-laptop"></i> งานศึกษา
-            </a>
-            <a href="<?= BASE_URL; ?>/manage-books/printer<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
-                class="categories-link <?= strpos($currentURL, '/manage-books/printer') !== false ? 'active' : ''; ?>">
-                <i class="fas fa-print"></i> งานพิมพ์
-            </a>
-        </div>
-
-        <!-- Search -->
-        <div class="search">
-            <form method="GET">
+        <form method="GET" class="filters-form">
+            <div class="filter-input">
                 <?php $search = isset($_GET['searchForm']) ? $_GET['searchForm'] : ''; ?>
-                <div class="inputSearch">
-                    <input type="search" name="searchForm" value="<?= htmlspecialchars($search); ?>"
-                        placeholder="ค้นหา">
+                <label for="searchInput" class="bold">ค้นหา</label>
+                <div class="filterSearch">
+                    <div class="filter-search"><input type="search" name="searchForm"
+                            value="<?= htmlspecialchars($search); ?>" placeholder="ค้นหา">
+                    </div>
                     <button type="submit">
                         <i class="fa-solid fa-search"></i>
                     </button>
                 </div>
-            </form>
+            </div>
+        </form>
+        <div class="categories-section">
+            <label for="" class="bold">ประเภทหนังสือ</label>
+            <div class="categories">
+                <a href="<?= BASE_URL; ?>/manage-books"
+                    class="categories-link <?= ($currentURL == '/manage-books') ? 'active' : ''; ?>">
+                    <i class="fas fa-list"></i> ทั้งหมด
+                </a>
+                <a href="<?= BASE_URL; ?>/manage-books/sarabun<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
+                    class="categories-link <?= strpos($currentURL, '/manage-books/sarabun') !== false ? 'active' : ''; ?>">
+                    <i class="fas fa-book"></i> สารบรรณ
+                </a>
+                <a href="<?= BASE_URL; ?>/manage-books/educate<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
+                    class="categories-link <?= strpos($currentURL, '/manage-books/educate') !== false ? 'active' : ''; ?>">
+                    <i class="fas fa-laptop"></i> งานศึกษา
+                </a>
+                <a href="<?= BASE_URL; ?>/manage-books/printer<?= !empty($_GET) ? '?' . http_build_query($_GET) : ''; ?>"
+                    class="categories-link <?= strpos($currentURL, '/manage-books/printer') !== false ? 'active' : ''; ?>">
+                    <i class="fas fa-print"></i> งานพิมพ์
+                </a>
+            </div>
         </div>
     </div>
 
@@ -114,11 +113,11 @@ $headerTable = 'รายการหนังสือทั้งหมด';
         <?php endif; ?>
         <table class="table">
             <thead>
-                <tr class="tr__header">
-                    <th class="tr__booktitle"><span class="bold">ชื่อรายการ</span></th>
-                    <th class="tr__categories"><span class="bold">หมวดหมู่</span></th>
-                    <th class="tr__status"><span class="bold">สถานะ</span></th>
-                    <th class="tr__action"><span class="bold">การจัดการ</span></th>
+                <tr class="tr-header">
+                    <th><span class="bold">ชื่อรายการ</span></th>
+                    <th><span class="bold">หมวดหมู่</span></th>
+                    <th><span class="bold">สถานะ</span></th>
+                    <th><span class="bold">การจัดการ</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -152,7 +151,7 @@ $headerTable = 'รายการหนังสือทั้งหมด';
                             <td>
                                 <div class="badge-status">
                                     <?php if ($value['status'] == 'publish'): ?>
-                                        <span class="badge__publish">เผยแพร่</span>
+                                        <span class="status badge__publish">เผยแพร่</span>
                                     <?php elseif ($value['status'] == 'unpublish'): ?>
                                         <span class="badge__unpublish">ไม่เผยแพร่</span>
                                     <?php endif; ?>
@@ -173,7 +172,7 @@ $headerTable = 'รายการหนังสือทั้งหมด';
                                         </a>
                                     </div>
                                     <div class="tooltip">
-                                        <span class="tooltip-text">แก้ไขข้อมูล</span>
+                                        <span class="tooltip-text">ลบข้อมูล</span>
                                         <span class="btn__delete" onclick="showConfirmModal(<?= $value['book_id']; ?>)">
                                             <i class="fas fa-trash"></i>
                                         </span>
@@ -210,7 +209,6 @@ $headerTable = 'รายการหนังสือทั้งหมด';
             <tfoot>
                 <tr>
                     <td colspan="5" class="logs__footer">
-                        <!-- แสดงข้อมูลจำนวนหน้า -->
                         <?php if ($data['totalPages'] > 0): ?>
                             <span class="pagination-info">
                                 หน้า <?= $data['currentPage']; ?> จาก <?= $data['totalPages']; ?>
@@ -220,30 +218,29 @@ $headerTable = 'รายการหนังสือทั้งหมด';
                 </tr>
             </tfoot>
         </table>
-        <!-- Pagination -->
-        <?php if ($data['totalPages'] > 1): ?>
-            <div class="pagination">
-
-                <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
-                <?php if ($data['currentPage'] > 1): ?>
-                    <a class="pagination-btn" href="/logs-auth/1<?= $querySuffix ?>">&laquo;</a>
-                    <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
-                <?php endif; ?>
-
-                <!-- ลูปสร้างเลขหน้า -->
-                <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
-                    <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
-                    <a href="/logs-auth/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
-                        <?= $i ?>
-                    </a>
-                <?php endfor; ?>
-
-                <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
-                <?php if ($data['currentPage'] < $data['totalPages']): ?>
-                    <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
-                    <a class="pagination-btn" href="/logs-auth/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
-                <?php endif; ?>
-            </div>
-        <?php endif; ?>
     </div>
+    <!-- Pagination -->
+    <?php if ($data['totalPages'] > 1): ?>
+        <div class="pagination">
+            <!-- ปุ่มไปหน้าแรกและก่อนหน้า -->
+            <?php if ($data['currentPage'] > 1): ?>
+                <a class="pagination-btn" href="/logs-auth/1<?= $querySuffix ?>">&laquo;</a>
+                <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] - 1 ?><?= $querySuffix ?>">&lsaquo;</a>
+            <?php endif; ?>
+
+            <!-- ลูปสร้างเลขหน้า -->
+            <?php for ($i = 1; $i <= $data['totalPages']; $i++): ?>
+                <?php $isActive = ((int) $i === (int) $data['currentPage']) ? 'active' : ''; ?>
+                <a href="/logs-auth/<?= $i ?><?= $querySuffix ?>" class="<?= $isActive ?>">
+                    <?= $i ?>
+                </a>
+            <?php endfor; ?>
+
+            <!-- ปุ่มไปหน้าถัดไปและสุดท้าย -->
+            <?php if ($data['currentPage'] < $data['totalPages']): ?>
+                <a class="pagination-btn" href="/logs-auth/<?= $data['currentPage'] + 1 ?><?= $querySuffix ?>">&rsaquo;</a>
+                <a class="pagination-btn" href="/logs-auth/<?= $data['totalPages'] ?><?= $querySuffix ?>">&raquo;</a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 </section>

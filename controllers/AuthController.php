@@ -47,10 +47,4 @@ class AuthController
         header('Location: /');
         exit;
     }
-
-
-    // public function checkUser()
-    // {
-    //     $this->authService->checkLogin(); // คุณสามารถเพิ่ม log ได้ถ้าต้องการตรวจสอบ Session
-    // }
 }

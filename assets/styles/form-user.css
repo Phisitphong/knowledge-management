@@ -1,4 +1,7 @@
 .form-user {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
   margin: 1em 1em;
   max-width: 900px;
   padding: 1em 1rem;
@@ -9,13 +12,9 @@
 }
 
 .form-section {
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.section-header {
-  margin-bottom: 1rem;
+  .section-header {
+    margin-bottom: 1rem;
+  }
 }
 
 .section-title {
@@ -65,15 +64,6 @@
 .radio-group {
   display: flex;
   gap: 1rem;
-
-  .radio-select{
-    width: 30%;
-  }
-
-  .radio-desciption{
-    font-size: 1em;
-    color: #666;
-  }
 }
 
 .radio-group label {
@@ -88,11 +78,15 @@
   border: 1px solid #eee;
   cursor: pointer;
   transition: background 0.2s, border 0.2s;
-}
 
-.radio-group label:hover {
-  background: #f0f8ff;
-  border-color: #007aff;
+  &:hover {
+    background: #f0f8ff;
+    border-color: #007aff;
+  }
+
+  input[type="radio"] {
+    accent-color: #007aff;
+  }
 }
 
 .radio-title {
@@ -106,136 +100,10 @@
   color: #666;
 }
 
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-}
-
-.btn {
-  padding: 0.6rem 1.5rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  border: none;
-  transition: background 0.2s;
-}
-
-.btn-primary {
-  background: #007aff;
-  color: #fff;
-}
-
-.btn-primary:disabled {
-  background: #aacbff;
-  cursor: not-allowed;
-}
-
-.btn-secondary {
-  background: #f3f3f3;
-  color: #333;
-}
-
-.form-group {
-  font-family: system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 280px;
-}
-
 .form-group label {
   font-size: 14px;
   color: #333;
   font-weight: 500;
-}
-
-.form-group select {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  font-size: 14px;
-  color: #333;
-  background: #fff
-    url("data:image/svg+xml;utf8,<svg fill='black' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>")
-    no-repeat right 12px center;
-  background-size: 16px;
-  appearance: none; /* ลบสไตล์ select เดิมของ browser */
-  cursor: pointer;
-  transition: border 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-group select:focus {
-  border-color: #007aff; /* Apple Blue */
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2);
-  outline: none;
-}
-
-.form-group optgroup {
-  font-weight: 600;
-  color: #666;
-  padding: 4px 0;
-}
-
-.form-group option {
-  padding: 8px;
-}
-
-select,
-option,
-optgroup {
-  font-family: "Sarabun", sans-serif;
-  font-size: 14px;
-  color: #333;
-}
-
-optgroup {
-  font-weight: bold;
-  color: #444;
-}
-
-option {
-  padding: 6px 10px; /* บาง browser ไม่รองรับ */
-}
-
-.custom-select {
-  position: relative;
-  width: 250px;
-  font-family: "Sarabun", sans-serif;
-}
-.select-trigger {
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  cursor: pointer;
-  background: #fff;
-}
-.options {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fff;
-  max-height: 200px;
-  overflow-y: auto;
-  z-index: 100;
-}
-.option,
-.optgroup {
-  padding: 8px 12px;
-}
-.option:hover {
-  background: #f5f5f5;
-  cursor: pointer;
-}
-.optgroup {
-  font-weight: bold;
-  color: #555;
-  background: #f9f9f9;
 }
 
 /* <!--
@@ -248,20 +116,10 @@ option {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-family: "Sarabun", sans-serif;
-  width: 280px;
-  background-color: #f9f9f9;
 
   .radio-select {
     width: 30%;
     background-color: #333;
-  }
-
-  .radio-desciption {
-    font-size: 12px;
-    color: #666;
-    margin-top: 4px;
   }
 }
 

@@ -48,16 +48,9 @@ class LogModel
             $log_content = json_encode($newData, JSON_UNESCAPED_UNICODE);
             $old_log_content = json_encode($oldData, JSON_UNESCAPED_UNICODE);
 
-            if ($log_content === false) {
-                error_log("JSON encode (new) error: " . json_last_error_msg());
-            }
-            if ($old_log_content === false) {
-                error_log("JSON encode (old) error: " . json_last_error_msg());
-            }
-
-            $sql = "INSERT INTO users_logs
-        (user_id, action_by, log_action, log_status, log_message, log_details, log_newdetails, ip_address, user_agent, log_date) 
-        VALUES 
+            $sql = "INSERT INTO user_logs
+        (user_id, action_by, log_action, log_status, log_message, log_details, log_newdetails, ip_address, user_agent, log_date)
+        VALUES
         (:user_id, :action_by, :log_action, :log_status, :log_message, :log_details, :log_newdetails, :ip_address, :user_agent, NOW())";
 
             $stmt = $this->db->prepare($sql);
@@ -72,22 +65,34 @@ class LogModel
             $stmt->bindParam(":ip_address", $data['ip_address']);
             $stmt->bindParam(":user_agent", $data['user_agent']);
 
-            $success = $stmt->execute();
-            if (!$success) {
-                error_log("INSERT failed: " . implode(" | ", $stmt->errorInfo()));
+            if (!$stmt->execute()) {
+                $info = $stmt->errorInfo();
+                error_log("Log insert failed: " . print_r($info, true));
+                return false;
             }
 
-            // อัปเดตเวลาแก้ไข
-            $stmtUpdate = $this->db->prepare("UPDATE users SET last_modified = NOW() WHERE user_id = :user_id");
-            $stmtUpdate->bindParam(":user_id", $data['user_id']);
+            // อัปเดต last_modified ถ้ามี
+            if ($this->columnExists('users', 'last_modified')) {
+                $stmtUpdate = $this->db->prepare("UPDATE users SET last_modified = NOW() WHERE user_id = :user_id");
+                $stmtUpdate->bindParam(":user_id", $data['user_id']);
+                $stmtUpdate->execute();
+            }
 
-            return $stmtUpdate->execute();
+            return true;
 
         } catch (PDOException $e) {
             error_log("Exception: " . $e->getMessage());
             return false;
         }
     }
+
+    private function columnExists($table, $column)
+    {
+        $stmt = $this->db->prepare("SHOW COLUMNS FROM $table LIKE :column");
+        $stmt->execute([':column' => $column]);
+        return $stmt->fetch() !== false;
+    }
+
 
     // บันทึกประวัติการจัดการหนังสือ
     public function saveBookLog(array $data)
@@ -151,41 +156,108 @@ class LogModel
     }
 
 
-    // // LogModel.php
-    // public function getPaginatedAuthLogs($limit, $offset, $search = null)
-    // {
-    //     try {
-    //         $sql = "
-    //         SELECT al.*, u.title, u.firstname, u.lastname
-    //         FROM auth_logs al
-    //         LEFT JOIN users u ON al.user_id = u.user_id
-    //         WHERE 1=1
-    //     ";
+    // Logs-Users
+// =============================
+// ✅ User Logs (Refactor Version)
+// =============================
 
-    //         if ($search) {
-    //             $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
-    //         }
+    public function getPaginatedUserLogs($limit, $offset, $search = null, $action = null, $status = null)
+    {
+        try {
+            $sql = "
+        SELECT ul.*, u.title, u.firstname, u.lastname
+        FROM users_logs ul
+        LEFT JOIN users u ON ul.user_id = u.user_id
+        WHERE 1=1
+        ";
 
-    //         $sql .= " ORDER BY al.log_date DESC LIMIT :limit OFFSET :offset";
+            // กรองชื่อผู้ใช้
+            if ($search) {
+                $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
+            }
 
-    //         $stmt = $this->db->prepare($sql);
+            // กรอง action (CREATE, UPDATE, DELETE)
+            if ($action) {
+                $sql .= " AND ul.log_action = :action";
+            }
 
-    //         if ($search) {
-    //             $like = "%$search%";
-    //             $stmt->bindParam(':search', $like, PDO::PARAM_STR);
-    //         }
+            // กรองสถานะ (SUCCESS, FAILED)
+            if ($status) {
+                $sql .= " AND ul.log_status = :status";
+            }
 
-    //         $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
-    //         $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+            $sql .= " ORDER BY ul.log_date DESC LIMIT :limit OFFSET :offset";
 
-    //         $stmt->execute();
-    //         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt = $this->db->prepare($sql);
 
-    //     } catch (PDOException $e) {
-    //         error_log("Log Error: " . $e->getMessage());
-    //         return [];
-    //     }
-    // }
+            // bind parameter
+            if ($search) {
+                $like = "%$search%";
+                $stmt->bindParam(':search', $like, PDO::PARAM_STR);
+            }
+            if ($action) {
+                $stmt->bindParam(':action', $action, PDO::PARAM_STR);
+            }
+            if ($status) {
+                $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+            }
+
+            $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
+            $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
+
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        } catch (PDOException $e) {
+            error_log("getPaginatedUserLogs Error: " . $e->getMessage());
+            return [];
+        }
+    }
+
+    public function countUserLogs($search = null, $action = null, $status = null)
+    {
+        try {
+            $sql = "
+        SELECT COUNT(*)
+        FROM users_logs ul
+        LEFT JOIN users u ON ul.user_id = u.user_id
+        WHERE 1=1
+        ";
+
+            // เงื่อนไขกรอง
+            if ($search) {
+                $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
+            }
+            if ($action) {
+                $sql .= " AND ul.log_action = :action";
+            }
+            if ($status) {
+                $sql .= " AND ul.log_status = :status";
+            }
+
+            $stmt = $this->db->prepare($sql);
+
+            // bind parameter
+            if ($search) {
+                $like = "%$search%";
+                $stmt->bindParam(':search', $like, PDO::PARAM_STR);
+            }
+            if ($action) {
+                $stmt->bindParam(':action', $action, PDO::PARAM_STR);
+            }
+            if ($status) {
+                $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+            }
+
+            $stmt->execute();
+            return (int) $stmt->fetchColumn();
+
+        } catch (PDOException $e) {
+            error_log("countUserLogs Error: " . $e->getMessage());
+            return 0;
+        }
+    }
+
     // AuthLogs
     public function getPaginatedAuthLogs($limit, $offset, $search = null, $action = null, $status = null)
     {
@@ -241,32 +313,6 @@ class LogModel
             return [];
         }
     }
-
-
-    // public function countAuthLogs($search = null)ง
-    // {
-    //     try {
-    //         $sql = "SELECT COUNT(*) FROM auth_logs al LEFT JOIN users u ON al.user_id = u.user_id WHERE 1=1";
-
-    //         if ($search) {
-    //             $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
-    //         }
-
-    //         $stmt = $this->db->prepare($sql);
-
-    //         if ($search) {
-    //             $like = "%$search%";
-    //             $stmt->bindParam(':search', $like, PDO::PARAM_STR);
-    //         }
-
-    //         $stmt->execute();
-    //         return (int) $stmt->fetchColumn();
-
-    //     } catch (PDOException $e) {
-    //         error_log("Count Log Error: " . $e->getMessage());
-    //         return 0;
-    //     }
-    // }
 
     public function countAuthLogs($search = null, $action = null, $status = null)
     {
@@ -444,112 +490,6 @@ class LogModel
                 $stmt->bindValue(':start_date', $startDate . ' 00:00:00', PDO::PARAM_STR);
             } elseif (!empty($endDate)) {
                 $stmt->bindValue(':end_date', $endDate . ' 23:59:59', PDO::PARAM_STR);
-            }
-
-            $stmt->execute();
-            return (int) $stmt->fetchColumn();
-
-        } catch (PDOException $e) {
-            error_log("Count Log Error: " . $e->getMessage());
-            return 0;
-        }
-    }
-
-
-    // ฟังก์ชันสำหรับดึงข้อมูล Log_Users
-    public function getPaginatedUserLogs($limit, $offset, $search = null, $action = null, $status = null)
-    {
-        try {
-            $sql = "
-            SELECT ul.*, u.title, u.firstname, u.lastname
-            FROM users_logs ul
-            LEFT JOIN users u ON ul.user_id = u.user_id
-            WHERE 1=1
-        ";
-
-            // กรองด้วยชื่อผู้ใช้
-            if ($search) {
-                $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
-            }
-
-            // กรองด้วยการกระทำ เช่น CREATE, UPDATE, DELETE
-            if ($action) {
-                $sql .= " AND ul.log_action = :action";
-            }
-
-            // กรองด้วยสถานะ เช่น SUCCESS, FAILED
-            if ($status) {
-                $sql .= " AND ul.log_status = :status";
-            }
-
-            $sql .= " ORDER BY ul.log_date DESC LIMIT :limit OFFSET :offset";
-
-            $stmt = $this->db->prepare($sql);
-
-            // bind ค่าตามตัวกรองที่มี
-            if ($search) {
-                $like = "%$search%";
-                $stmt->bindParam(':search', $like, PDO::PARAM_STR);
-            }
-            if ($action) {
-                $stmt->bindParam(':action', $action, PDO::PARAM_STR);
-            }
-            if ($status) {
-                $stmt->bindParam(':status', $status, PDO::PARAM_STR);
-            }
-
-            // bind limit และ offset สำหรับการแบ่งหน้า
-            $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
-            $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
-
-            $stmt->execute();
-
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        } catch (PDOException $e) {
-            error_log("Log Error: " . $e->getMessage());
-            return [];
-        }
-    }
-
-    // นับจำนวน Log_Users ทั้งหมด
-    public function countUserLogs($search = null, $action = null, $status = null)
-    {
-        try {
-            $sql = "
-            SELECT COUNT(*)
-            FROM users_logs ul
-            LEFT JOIN users u ON ul.user_id = u.user_id
-            WHERE 1=1
-        ";
-
-            // กรองด้วยชื่อผู้ใช้
-            if ($search) {
-                $sql .= " AND (u.firstname LIKE :search OR u.lastname LIKE :search)";
-            }
-
-            // กรองด้วยการกระทำ เช่น CREATE, UPDATE, DELETE
-            if ($action) {
-                $sql .= " AND ul.log_action = :action";
-            }
-
-            // กรองด้วยสถานะ เช่น SUCCESS, FAILED
-            if ($status) {
-                $sql .= " AND ul.log_status = :status";
-            }
-
-            $stmt = $this->db->prepare($sql);
-
-            // bind ค่าตามตัวกรองที่มี
-            if ($search) {
-                $like = "%$search%";
-                $stmt->bindParam(':search', $like, PDO::PARAM_STR);
-            }
-            if ($action) {
-                $stmt->bindParam(':action', $action, PDO::PARAM_STR);
-            }
-            if ($status) {
-                $stmt->bindParam(':status', $status, PDO::PARAM_STR);
             }
 
             $stmt->execute();

@@ -89,8 +89,7 @@ $imgLogo2 = "assets/icons/sarabun-navy.png";
                     <i class="fa-solid fa-arrow-left"></i>
                     <span>กลับหน้าหลัก</span>
                 </a>
-                </div>
-                
+            </div>
         </div>
     </main>
 

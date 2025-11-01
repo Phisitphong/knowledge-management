@@ -1,5 +1,4 @@
 <?php
-
 // ตรวจสอบว่ามีการส่งข้อมูล POST มาหรือไม่
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -12,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'lastname' => $_POST['lastname'],
         'urole' => $_POST['urole'],
         'status' => $_POST['status'],
-        'action_by' => $adminData['title'] . $adminData['firstname'] . ' ' . $adminData['lastname']
+        'action_by' => $adminData['title'] . $adminData['firstname'] . ' ' . $adminData['lastname'],
     ];
 
     // password กรอกใหม่เท่านั้นถึงจะบันทึก
@@ -37,8 +36,6 @@ if (isset($id)) {
 }
 ?>
 
-<!-- Alert -->
-<?php require_once $_SERVER['DOCUMENT_ROOT'] . '/core/Flash.php'; ?>
 <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/views/ManageBook/Alert.php'; ?>
 
 <div class="manageUser-addEdit">
@@ -53,7 +50,6 @@ if (isset($id)) {
         <?php if (isset($userData['user_id'])): ?>
             <input type="hidden" name="user_id" value="<?= htmlspecialchars($userData['user_id']); ?>">
         <?php endif; ?>
-
         <!-- SECTION 1 -->
         <section class="form-section">
             <div class="section-header">
@@ -73,9 +69,6 @@ if (isset($id)) {
                     <input type="password" id="password" name="password">
                 </div>
 
-                <!-- ================================
-     Custom Dropdown แบบ Slack-Style
-     ================================ -->
                 <div class="form-group">
                     <label for="title">คำนำหน้า</label>
 
@@ -184,7 +177,6 @@ if (isset($id)) {
                 </div>
             </div>
         </section>
-
         <!-- SECTION 2 -->
         <section class="form-section">
             <div class="section-header">
@@ -208,7 +200,6 @@ if (isset($id)) {
                 </label>
             </div>
         </section>
-
         <!-- SECTION 3 -->
         <section class="form-section">
             <div class="section-header">
@@ -236,9 +227,12 @@ if (isset($id)) {
         </section>
 
         <!-- ACTION -->
-        <div class="form-actions">
-            <button type="button" class="btn btn-secondary">ยกเลิก</button>
-            <button id="saveButton" type="submit" class="btn btn-primary" disabled>
+        <div class="page-actions">
+            <a href="javascript:history.back()" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> ย้อนกลับ
+            </a>
+            <button id="saveButton" type="submit" class="btn btn-primary"   >
+                <i class="fas fa-edit"></i>
                 <?= isset($userData) ? 'บันทึกการแก้ไข' : 'บันทึก'; ?>
             </button>
         </div>
@@ -275,40 +269,5 @@ if (isset($id)) {
                 });
             }
         });
-    });
-</script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const form = document.getElementById("userForm");
-        const saveButton = document.getElementById("saveButton");
-
-        // เก็บค่าเริ่มต้นของฟอร์ม
-        const originalData = new FormData(form);
-        let isFormChanged = false;
-
-        // ฟังก์ชันเปรียบเทียบค่าใหม่กับค่าเริ่มต้น
-        function checkFormChanged() {
-            isFormChanged = false; // reset
-            const currentData = new FormData(form);
-            for (let [key, value] of currentData.entries()) {
-                if (originalData.get(key) !== value) {
-                    isFormChanged = true;
-                    break;
-                }
-            }
-            // อัปเดตปุ่มบันทึก
-            saveButton.disabled = !isFormChanged;
-        }
-
-
-        // ตรวจสอบการเปลี่ยนแปลงใน input, textarea, select
-        form.querySelectorAll("input, select, textarea").forEach((el) => {
-            el.addEventListener("input", checkFormChanged);
-            el.addEventListener("change", checkFormChanged); // สำหรับ radio, select
-        });
-
-        // เริ่มต้นด้วยการ disable ปุ่ม
-        saveButton.disabled = true;
     });
 </script>
